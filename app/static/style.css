@@ -1466,3 +1466,138 @@ button:hover {
         letter-spacing: 2px;
     }
 }
+
+/* --- 14. 訪客快速試玩按鈕與首頁 SEO 玩法介紹區 --- */
+.guest-login-wrapper {
+    margin-top: 18px;
+    padding-top: 16px;
+    border-top: 1px dashed #e0e0e0;
+}
+
+.btn-guest {
+    background: linear-gradient(135deg, #ff9800, #f57c00);
+    color: #fff;
+    font-weight: bold;
+    font-size: 1.05em;
+    padding: 11px 26px;
+    border-radius: 10px;
+    box-shadow: 0 4px 12px rgba(255, 152, 0, 0.25);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.btn-guest:hover {
+    background: linear-gradient(135deg, #fb8c00, #ef6c00);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(255, 152, 0, 0.35);
+}
+
+.guest-login-hint {
+    margin: 8px 0 0 0;
+    font-size: 0.85em;
+    color: #777;
+}
+
+.guest-account-banner {
+    margin: 20px auto;
+    max-width: 480px;
+    padding: 20px;
+    border-radius: 12px;
+    background: #fff8e1;
+    border: 1.5px solid #ffd54f;
+    color: #6d4c00;
+    text-align: left;
+    line-height: 1.6;
+}
+
+.guest-account-banner h3 {
+    margin-top: 0;
+    color: #e65100;
+}
+
+.seo-intro-section {
+    margin-top: 28px;
+    padding: 24px 20px;
+    border-radius: 14px;
+    background: #f8fafc;
+    border: 1px solid #e6ebf1;
+    text-align: center;
+}
+
+.seo-intro-heading {
+    margin: 0 0 8px 0;
+    color: #1f2937;
+    font-size: 1.25em;
+}
+
+.seo-intro-lead {
+    margin: 0 auto 20px auto;
+    max-width: 600px;
+    color: #555;
+    font-size: 0.95em;
+    line-height: 1.6;
+}
+
+.seo-cards-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+    margin-bottom: 18px;
+}
+
+.seo-card {
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    padding: 14px;
+    text-align: left;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);
+}
+
+.seo-card h4 {
+    margin: 0 0 6px 0;
+    color: #2c3e50;
+    font-size: 1em;
+}
+
+.seo-card p {
+    margin: 0;
+    color: #666;
+    font-size: 0.88em;
+    line-height: 1.5;
+}
+
+.seo-rule-pills {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.rule-pill {
+    display: inline-block;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 0.85em;
+    font-weight: bold;
+}
+
+.rule-green {
+    background: #e8f5e9;
+    color: #2e7d32;
+}
+
+.rule-yellow {
+    background: #fffde7;
+    color: #9e7d0a;
+}
+
+.rule-gray {
+    background: #f3f4f6;
+    color: #4b5563;
+}
+
+@media screen and (max-width: 768px) {
+    .seo-cards-grid {
+        grid-template-columns: 1fr;
+    }
+}

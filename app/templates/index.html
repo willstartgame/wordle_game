@@ -2,8 +2,22 @@
 <html lang="zh-TW">
 <head>
     <meta charset="UTF-8">
-    <title>多人線上 Wordle 搶分戰</title>
-    <!-- 預留給等一下要穿的 CSS 衣服 -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wordle PVP — 多人線上 Wordle 搶分對戰遊戲</title>
+    <meta name="description" content="免費多人線上 Wordle 對戰遊戲！支援單人練習、3 分鐘限時狂熱賽與同題搶答大亂鬥，免下載打開瀏覽器就能與好友跨裝置即時對決。">
+    <meta name="keywords" content="Wordle, Wordle PVP, 多人 Wordle, 線上猜字遊戲, 英文單字對戰, Multiplayer Wordle">
+    <link rel="canonical" href="{{ site_url }}/">
+    <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
+    <meta property="og:title" content="Wordle PVP — 多人線上 Wordle 搶分對戰遊戲">
+    <meta property="og:description" content="免費多人線上 Wordle 對戰遊戲！支援單人練習、限時狂熱賽與同題搶答大亂鬥，免註冊也能立即試玩。">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="{{ site_url }}/">
+    <meta property="og:locale" content="zh_TW">
+    <meta name="twitter:card" content="summary">
+    {% if google_site_verification %}
+    <meta name="google-site-verification" content="{{ google_site_verification }}">
+    {% endif %}
+    <!-- 載入樣式表 -->
     <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
@@ -52,8 +66,37 @@
                 <button onclick="login()" style="margin-right: 10px;">登入</button>
                 <button onclick="register()" style="background-color: #2196F3;">註冊帳號</button>
             </div>
+            <div class="guest-login-wrapper">
+                <button type="button" onclick="guestLogin()" class="btn-guest">⚡ 免註冊訪客快速試玩</button>
+                <p class="guest-login-hint">無需建立帳號即可直接開玩（訪客分數不列入正式排行榜）</p>
+            </div>
             <p id="auth-message" style="color: red; margin-top: 10px;"></p>
         </div>
+
+        <!-- 1.1 遊戲介紹與玩法說明（未登入時顯示，同時協助搜尋引擎收錄） -->
+        <section id="seo-intro-section" class="seo-intro-section" aria-label="遊戲介紹與規則">
+            <h3 class="seo-intro-heading">🎮 三大對戰模式，打開瀏覽器立即開戰</h3>
+            <p class="seo-intro-lead">Wordle PVP 將經典 5 字母英文猜字遊戲升級為即時多人競技場，支援電腦與手機虛擬鍵盤跨裝置連線。</p>
+            <div class="seo-cards-grid">
+                <article class="seo-card">
+                    <h4>🌱 單人自主練習</h4>
+                    <p>無時間壓力、隨時換題累積積分，適合練習五字英文單字推理與排除技巧。</p>
+                </article>
+                <article class="seo-card">
+                    <h4>🔥 限時狂熱賽</h4>
+                    <p>3 分鐘倒數計時，所有人各自解題搶答，比拚誰在時間內解出最多單字！</p>
+                </article>
+                <article class="seo-card">
+                    <h4>⚔️ 同題搶答大亂鬥</h4>
+                    <p>共享線索大螢幕與私密草稿區，共 3 回合限時搶尾刀，考驗手速與策略。</p>
+                </article>
+            </div>
+            <div class="seo-rule-pills">
+                <span class="rule-pill rule-green">🟩 綠色：字母與位置皆正確</span>
+                <span class="rule-pill rule-yellow">🟨 黃色：字母存在但位置不同</span>
+                <span class="rule-pill rule-gray">⬜ 灰色：單字不包含此字母</span>
+            </div>
+        </section>
 
         <!-- 1.5 模式選擇區 (登入後顯示) -->
         <div id="mode-selection-section" style="display: none; text-align: center;">
@@ -158,7 +201,12 @@
         <!-- 1.7 帳號資訊 -->
         <div id="account-info-section" style="display: none; text-align: center;">
             <h2>👤 帳號資訊</h2>
-            <div style="margin: 20px auto; background: #f9f9f9; padding: 15px; border-radius: 8px; border: 1px solid #ddd; max-width: 450px; text-align: left;">
+            <div id="guest-account-banner" class="guest-account-banner" style="display: none;">
+                <h3>⚡ 您目前為訪客試玩模式</h3>
+                <p>訪客帳號可完整體驗單人模式與多人連線對戰，但戰績與分數不會永久保存或計入全球排行榜。</p>
+                <p>若想保留戰績與爭奪排行榜名次，請點選左上角 ⚙️ 登出後免費註冊專屬帳號！</p>
+            </div>
+            <div id="account-stats-card" style="margin: 20px auto; background: #f9f9f9; padding: 15px; border-radius: 8px; border: 1px solid #ddd; max-width: 450px; text-align: left;">
                 <h3 style="margin-top: 0;">📊 個人數據</h3>
                 <p style="font-size: 1.2em;">總得分：<strong id="acc-total-score" style="color: #4CAF50;">0</strong> 分</p>
                 <p style="font-size: 1.2em;">狂熱賽勝場：<strong id="acc-frenzy-wins" style="color: #2196F3;">0</strong> 勝</p>
@@ -211,7 +259,6 @@
                 <select id="game-mode-select" disabled style="padding: 10px; font-size: 1em; width: 80%;">
                     <option value="frenzy" selected>限時狂熱賽 (預設)</option>
                     <option value="battle">同題搶答大亂鬥 (Shared Grid Battle)</option>
-                    <option value="speedrun" disabled>同題競速搶分賽 (開發中)</option>
                 </select>
                 <p id="host-message" style="color: #666; margin-top: 10px;">等待房主選擇模式並開始遊戲...</p>
                 <button id="btn-start-game" onclick="startGame()" style="display: none; background-color: #FF9800; font-size: 1.2em; padding: 10px 30px; margin-top: 15px;">🚀 開始遊戲</button>
@@ -336,18 +383,20 @@
                     <div id="battle-guess-log-list" style="margin-top: 5px; color: #555; line-height: 1.5;"></div>
                 </div>
 
-                <!-- 管理員 Will 專屬特權卡片 -->
+                {% if enable_admin_cheat %}
+                <!-- 管理員專屬測試卡片（僅在 ENABLE_ADMIN_CHEAT=true 時渲染） -->
                 <div id="admin-cheat-card" style="display: none; margin-top: 20px; padding: 12px 18px; background: rgba(255, 215, 0, 0.08); border: 1.5px dashed #FFD700; border-radius: 12px; font-weight: bold; color: #b8860b; text-align: center; box-shadow: 0 4px 12px rgba(255, 215, 0, 0.05);">
                     🔑 <span style="font-size: 0.9em; text-transform: uppercase; letter-spacing: 1px; color: #b8860b;">Admin Mode</span>: 當前目標單字是 <span id="admin-target-display" style="color: #d32f2f; font-size: 1.25em; text-decoration: underline; letter-spacing: 2px;">-----</span>
                 </div>
+                {% endif %}
             </div>
             
         </div>
     </div>
 
     <!-- 載入 SocketIO 的對講機接收器，讓網頁可以跟後端通訊 -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.0.1/socket.io.js"></script>
-    <!-- 預留給等一下要裝的 JavaScript 肌肉 -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.7.5/socket.io.min.js"></script>
+    <!-- 遊戲前端邏輯 -->
     <script src="/static/game.js"></script>
 </body>
 </html>

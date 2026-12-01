@@ -1,0 +1,26 @@
+services:
+  - type: web
+    name: wordle-pvp
+    runtime: python
+    plan: free
+    autoDeploy: true
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn --worker-class geventwebsocket.gunicorn.workers.GeventWebSocketWorker -w 1 --bind 0.0.0.0:$PORT run:app
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.11.11"
+      - key: FLASK_ENV
+        value: "production"
+      - key: FLASK_SECRET_KEY
+        generateValue: true
+      - key: DATABASE_URL
+        sync: false
+      - key: ENABLE_ADMIN_CHEAT
+        value: "false"
+      - key: ADMIN_USERNAME
+        value: "will"
+      - key: GOOGLE_SITE_VERIFICATION
+        sync: false
+      - key: SITE_URL
+        sync: false

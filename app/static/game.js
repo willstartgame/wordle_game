@@ -5,6 +5,19 @@ const socket = io();
 let currentRoom = "";
 let currentUser = "";
 let isSinglePlayer = false;
+let isGuest = false;
+let isAdmin = false;
+
+// 防止 XSS 注入：插入 innerHTML 前對使用者輸入進行 HTML 跳脫
+function escapeHtml(str) {
+    if (str === null || str === undefined) return "";
+    return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+}
 
 // Wordle 鍵盤邏輯變數
 let currentRow = 0;
@@ -40,6 +53,8 @@ async function logout() {
     // 等待 0.1 秒，確保伺服器有收到退出房間的訊息，再重整網頁
     setTimeout(() => {
         currentUser = "";
+        isGuest = false;
+        isAdmin = false;
         location.reload(); 
     }, 100);
 }
@@ -117,8 +132,8 @@ function initGrid() {
         logList.innerHTML = "";
     }
 
-    // 如果是管理員 will，索取當前題目的正確答案
-    if (currentUser === "will" && currentRoom) {
+    // 如果是已授權啟用測試輔助的管理員，索取當前題目的正確答案
+    if (isAdmin && currentRoom) {
         socket.emit("get_admin_target", { room_id: currentRoom, username: currentUser });
     }
 }
@@ -650,6 +665,42 @@ async function register() {
     }
 }
 
+function enterMainLobby(username, guestFlag = false, adminFlag = false) {
+    currentUser = username;
+    isGuest = Boolean(guestFlag);
+    isAdmin = Boolean(adminFlag);
+
+    const logoSec = document.getElementById("logo-section");
+    const authSec = document.getElementById("auth-section");
+    const seoSec = document.getElementById("seo-intro-section");
+    if (logoSec) logoSec.style.display = "none";
+    if (authSec) authSec.style.display = "none";
+    if (seoSec) seoSec.style.display = "none";
+
+    document.getElementById("mode-selection-section").style.display = "block";
+    document.getElementById("settings-container").style.display = "block";
+
+    const welcomeEl = document.getElementById("welcome-message");
+    if (welcomeEl) {
+        welcomeEl.innerText = isGuest
+            ? `歡迎試玩，${currentUser}（訪客模式）！`
+            : `歡迎回來，${currentUser}！`;
+    }
+}
+
+async function checkExistingSession() {
+    try {
+        const res = await fetch("/api/me");
+        if (!res.ok) return;
+        const data = await res.json();
+        if (data.logged_in && data.username) {
+            enterMainLobby(data.username, data.is_guest, data.is_admin);
+        }
+    } catch (e) {
+        console.error("Session check error:", e);
+    }
+}
+
 // --- 動作：登入 ---
 async function login() {
     const u = document.getElementById("username").value;
@@ -666,23 +717,56 @@ async function login() {
     const data = await res.json();
     
     if (res.ok) {
-        currentUser = data.username;
-        
         // 關鍵修復：斷開並重新連線 Socket，將更新後的登入 Session Cookie 同步至 Socket 連線中
         socket.disconnect();
         socket.connect();
-        
-        // 登入成功，切換介面
-        document.getElementById("logo-section").style.display = "none";
-        document.getElementById("auth-section").style.display = "none";
-        document.getElementById("mode-selection-section").style.display = "block";
-        document.getElementById("settings-container").style.display = "block";
-        document.getElementById("welcome-message").innerText = "歡迎回來，" + currentUser + "！";
+
+        enterMainLobby(data.username, data.is_guest, data.is_admin);
     } else {
         msg.style.color = "red";
         msg.innerText = data.message;
     }
 }
+
+// --- 動作：免註冊訪客快速試玩 ---
+async function guestLogin() {
+    const msg = document.getElementById("auth-message");
+    try {
+        const res = await fetch("/api/guest_login", { method: "POST" });
+        const data = await res.json();
+        if (res.ok && data.username) {
+            socket.disconnect();
+            socket.connect();
+            enterMainLobby(data.username, true, false);
+        } else if (msg) {
+            msg.style.color = "red";
+            msg.innerText = data.message || "訪客登入失敗，請稍後再試";
+        }
+    } catch (e) {
+        if (msg) {
+            msg.style.color = "red";
+            msg.innerText = "網路連線異常，請稍後再試";
+        }
+    }
+}
+
+// 頁面載入時檢查是否已有登入中的 Session（解決按 F5 被登出的問題）
+document.addEventListener("DOMContentLoaded", () => {
+    checkExistingSession();
+
+    const usernameInput = document.getElementById("username");
+    const passwordInput = document.getElementById("password");
+    [usernameInput, passwordInput].forEach(input => {
+        if (input) {
+            input.addEventListener("keydown", (e) => {
+                if (e.key === "Enter") {
+                    e.preventDefault();
+                    login();
+                }
+            });
+        }
+    });
+});
 
 // --- 動作：加入單人遊戲 ---
 function joinSinglePlayer() {
@@ -1141,8 +1225,8 @@ socket.on("battle_update_grid", function(data) {
             div.style.borderBottom = "1px solid #f0f0f0";
             div.style.paddingBottom = "3px";
             div.innerHTML = `第 <strong style="color: #9c27b0;">${index + 1}</strong> 行：` +
-                            `<span style="font-weight: bold; font-size: 1.1em; color: #333; letter-spacing: 1px; margin-right: 10px;">${g.word}</span>` +
-                            `由 <span style="background: #e3f2fd; color: #1e88e5; padding: 2px 6px; border-radius: 4px; font-weight: bold; font-size: 0.85em;">${g.username}</span> 送出`;
+                            `<span style="font-weight: bold; font-size: 1.1em; color: #333; letter-spacing: 1px; margin-right: 10px;">${escapeHtml(g.word)}</span>` +
+                            `由 <span style="background: #e3f2fd; color: #1e88e5; padding: 2px 6px; border-radius: 4px; font-weight: bold; font-size: 0.85em;">${escapeHtml(g.username)}</span> 送出`;
             logList.appendChild(div);
         });
         logContainer.scrollTop = logContainer.scrollHeight;
@@ -1213,10 +1297,10 @@ socket.on("battle_game_over", function(data) {
         
         let scoreString = "";
         Object.entries(data.final_scores).forEach(([user, info]) => {
-            scoreString += `<li>${user}: <strong>${info.score}</strong> 分</li>`;
+            scoreString += `<li>${escapeHtml(user)}: <strong>${info.score}</strong> 分</li>`;
         });
         
-        winnersText.innerHTML = `<span style="font-size: 1.3em; color: #7b1fa2;">🏆 總冠軍：${data.winners.join(", ")}</span>` +
+        winnersText.innerHTML = `<span style="font-size: 1.3em; color: #7b1fa2;">🏆 總冠軍：${escapeHtml(data.winners.join(", "))}</span>` +
                                 `<ul style="list-style-type: none; padding: 0; margin-top: 10px; font-size: 1em; color: #555;">` +
                                 `${scoreString}</ul>`;
     }
@@ -1309,10 +1393,21 @@ async function openAccountInfo() {
     
     document.getElementById("mode-selection-section").style.display = "none";
     document.getElementById("account-info-section").style.display = "block";
+
+    const guestBanner = document.getElementById("guest-account-banner");
+    const statsCard = document.getElementById("account-stats-card");
+    if (isGuest) {
+        if (guestBanner) guestBanner.style.display = "block";
+        if (statsCard) statsCard.style.display = "none";
+        return;
+    }
+
+    if (guestBanner) guestBanner.style.display = "none";
+    if (statsCard) statsCard.style.display = "block";
     
     switchHistoryTab("frenzy"); // 預設顯示狂熱賽
     
-    const res = await fetch(`/api/account_info?username=${currentUser}`);
+    const res = await fetch(`/api/account_info?username=${encodeURIComponent(currentUser)}`);
     const data = await res.json();
     
     if (data.status === "success") {
@@ -1426,9 +1521,9 @@ function showBattleGuessToast(username, word, isCorrect = false) {
     if (isCorrect) {
         toast.className = "battle-toast battle-toast-correct";
         toast.innerHTML = `<span class="toast-icon">🏆</span>` +
-                          `<span class="toast-user">${username}</span>` +
+                          `<span class="toast-user">${escapeHtml(username)}</span>` +
                           `<span class="toast-action"> 猜對了！ </span>` +
-                          `<span class="toast-word">${word.toUpperCase()}</span>` +
+                          `<span class="toast-word">${escapeHtml(word.toUpperCase())}</span>` +
                           `<span class="toast-pts">+1分</span>`;
                           
         // 產生 16 個黃金璀璨火花特效
@@ -1463,9 +1558,9 @@ function showBattleGuessToast(username, word, isCorrect = false) {
     } else {
         toast.className = "battle-toast";
         toast.innerHTML = `<span class="toast-icon">⚡</span>` +
-                          `<span class="toast-user">${username}</span>` +
+                          `<span class="toast-user">${escapeHtml(username)}</span>` +
                           `<span> 送出了 </span>` +
-                          `<span class="toast-word">${word.toUpperCase()}</span>`;
+                          `<span class="toast-word">${escapeHtml(word.toUpperCase())}</span>`;
     }
                       
     container.appendChild(toast);
@@ -1489,7 +1584,7 @@ function showFrenzyScoreToast(username) {
     const toast = document.createElement("div");
     toast.className = "battle-toast frenzy-toast";
     toast.innerHTML = `<span class="toast-icon">🔥</span>` +
-                      `<span class="toast-user">${username}</span>` +
+                      `<span class="toast-user">${escapeHtml(username)}</span>` +
                       `<span class="toast-action"> 答對得分！ </span>` +
                       `<span class="toast-pts">+1分</span>`;
                       
