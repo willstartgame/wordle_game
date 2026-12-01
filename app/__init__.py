@@ -1,3 +1,5 @@
+import sys
+import time
 from flask import Flask
 # pyrefly: ignore [untyped-import]
 from flask_socketio import SocketIO
@@ -43,8 +45,21 @@ def create_app():
     from app.api.routes import main_bp
     app.register_blueprint(main_bp)
 
-    # 7. 確保資料庫資料表已建立（對已存在資料表不覆寫）
+    # 7. 確保資料庫資料表已建立（加入短暫重試以容忍 Neon Serverless 冷啟動喚醒延遲）
     with app.app_context():
-        db.create_all()
+        max_attempts = 3
+        for attempt in range(1, max_attempts + 1):
+            try:
+                db.create_all()
+                break
+            except Exception as exc:
+                print(
+                    f"[DB Startup] db.create_all() attempt {attempt}/{max_attempts} failed: {exc}",
+                    file=sys.stderr,
+                    flush=True,
+                )
+                if attempt == max_attempts:
+                    raise
+                time.sleep(2)
 
     return app

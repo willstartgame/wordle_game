@@ -5,11 +5,13 @@ services:
     plan: free
     autoDeploy: true
     buildCommand: pip install -r requirements.txt
-    startCommand: gunicorn --worker-class geventwebsocket.gunicorn.workers.GeventWebSocketWorker -w 1 --bind 0.0.0.0:$PORT run:app
+    startCommand: gunicorn --worker-class geventwebsocket.gunicorn.workers.GeventWebSocketWorker -w 1 --timeout 120 --access-logfile - --error-logfile - --capture-output --bind 0.0.0.0:$PORT run:app
     healthCheckPath: /health
     envVars:
       - key: PYTHON_VERSION
         value: "3.11.11"
+      - key: PYTHONUNBUFFERED
+        value: "1"
       - key: FLASK_ENV
         value: "production"
       - key: FLASK_SECRET_KEY
