@@ -16,3 +16,7 @@ Follow these rules whenever modifying code in this repository:
    - Preserve `<meta name="viewport">`, SEO meta/OG tags, `/health`, `/robots.txt`, `/sitemap.xml`, and `/favicon.ico`.
 5. **Documentation Sync**:
    - When adding or renaming routes, socket events, env vars, or game modes, update `AGENTS.md` and `.env.example` accordingly.
+6. **Zero-Regression Feature Audit on Overhauls**:
+   - Before rewriting templates or frontend scripts (`index.html`, `style.css`, `game.js`), audit `git log` / existing files and `app/api/routes.py` to inventory all active features (guest login, `/api/me` session restore, SEO/OG/favicon tags, `enable_admin_cheat` Jinja gate, etc.) and preserve every one of them unless explicitly removed.
+7. **Commit Message Suggestion**:
+   - After completing any feature change, UI overhaul, or bug fix, proactively suggest a concise Conventional Commits message (`feat:`, `fix:`, `refactor:`, `style:`, `chore:`) in the final response.

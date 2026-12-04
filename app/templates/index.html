@@ -35,12 +35,12 @@
     <!-- 全站固定頂部導覽列 -->
     <header id="app-header" class="app-header">
         <div class="header-left">
-            <button id="btn-header-back" class="icon-btn header-action-hidden" type="button" onclick="closeMultiplayerLobby()" aria-label="返回模式選擇" title="返回模式選擇">
+            <button id="btn-header-back" class="icon-btn header-action-hidden" type="button" onclick="closeMultiplayerLobby()" aria-label="返回模式選擇" title="返回模式選擇" data-i18n-aria="header.back" data-i18n-title="header.back">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <path d="M15 18l-6-6 6-6"></path>
                 </svg>
             </button>
-            <button id="btn-leave-room" class="icon-btn icon-btn-danger header-action-hidden" type="button" onclick="leaveRoom()" aria-label="離開房間" title="離開房間">
+            <button id="btn-leave-room" class="icon-btn icon-btn-danger header-action-hidden" type="button" onclick="leaveRoom()" aria-label="離開房間" title="離開房間" data-i18n-aria="header.leaveRoom" data-i18n-title="header.leaveRoom">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
                     <polyline points="16 17 21 12 16 7"></polyline>
@@ -58,20 +58,20 @@
 
         <div class="header-right">
             <div id="settings-container" class="header-auth-actions header-action-hidden">
-                <button class="icon-btn" type="button" onclick="openLeaderboard()" aria-label="排行榜" title="排行榜">
+                <button class="icon-btn" type="button" onclick="openLeaderboard()" aria-label="排行榜" title="排行榜" data-i18n-aria="header.leaderboard" data-i18n-title="header.leaderboard">
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <line x1="18" y1="20" x2="18" y2="10"></line>
                         <line x1="12" y1="20" x2="12" y2="4"></line>
                         <line x1="6" y1="20" x2="6" y2="14"></line>
                     </svg>
                 </button>
-                <button class="icon-btn" type="button" onclick="openAccountInfo()" aria-label="帳號資訊" title="帳號資訊">
+                <button class="icon-btn" type="button" onclick="openAccountInfo()" aria-label="帳號資訊" title="帳號資訊" data-i18n-aria="header.account" data-i18n-title="header.account">
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
                         <circle cx="12" cy="7" r="4"></circle>
                     </svg>
                 </button>
-                <button id="btn-logout" class="icon-btn" type="button" onclick="logout()" aria-label="登出" title="登出">
+                <button id="btn-logout" class="icon-btn" type="button" onclick="logout()" aria-label="登出" title="登出" data-i18n-aria="header.logout" data-i18n-title="header.logout">
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
                         <polyline points="16 17 21 12 16 7"></polyline>
@@ -79,6 +79,7 @@
                     </svg>
                 </button>
             </div>
+            <button id="btn-lang-toggle" class="lang-btn" type="button" onclick="toggleLanguage()" aria-label="Switch to English" title="Switch to English">EN</button>
             <button id="btn-theme-toggle" class="icon-btn" type="button" onclick="toggleTheme()" aria-label="切換深淺色主題" title="切換深淺色主題">
                 <svg class="icon-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
@@ -109,28 +110,28 @@
                 <span class="hero-tile tile-present">L</span>
                 <span class="hero-tile tile-correct">E</span>
             </div>
-            <p class="hero-subtitle">多人線上對決</p>
+            <p class="hero-subtitle" data-i18n="hero.subtitle">多人線上對決</p>
         </section>
 
         <!-- 1. 登入與註冊區 -->
         <section id="auth-section" class="panel-narrow">
             <div class="surface-card auth-card">
-                <h1 class="card-heading">登入或註冊</h1>
+                <h1 class="card-heading" data-i18n="auth.heading">登入或註冊</h1>
                 <div class="form-field">
-                    <label for="username">玩家名稱</label>
-                    <input type="text" id="username" placeholder="輸入玩家名稱" autocomplete="username">
+                    <label for="username" data-i18n="auth.usernameLabel">玩家名稱</label>
+                    <input type="text" id="username" placeholder="輸入玩家名稱" data-i18n-placeholder="auth.usernamePlaceholder" autocomplete="username">
                 </div>
                 <div class="form-field">
-                    <label for="password">密碼</label>
-                    <input type="password" id="password" placeholder="輸入密碼" autocomplete="current-password">
+                    <label for="password" data-i18n="auth.passwordLabel">密碼</label>
+                    <input type="password" id="password" placeholder="輸入密碼" data-i18n-placeholder="auth.passwordPlaceholder" autocomplete="current-password">
                 </div>
                 <div class="auth-actions">
-                    <button type="button" class="btn btn-primary" onclick="login()">登入</button>
-                    <button type="button" class="btn btn-secondary" onclick="register()">註冊帳號</button>
+                    <button type="button" class="btn btn-primary" onclick="login()" data-i18n="auth.login">登入</button>
+                    <button type="button" class="btn btn-secondary" onclick="register()" data-i18n="auth.register">註冊帳號</button>
                 </div>
                 <div class="guest-login-wrapper">
-                    <button type="button" class="btn btn-outline btn-block" onclick="guestLogin()">免註冊訪客快速試玩</button>
-                    <p class="guest-login-hint">無需建立帳號即可直接開玩（訪客分數不列入正式排行榜）</p>
+                    <button type="button" class="btn btn-outline btn-block" onclick="guestLogin()" data-i18n="auth.guestBtn">免註冊訪客快速試玩</button>
+                    <p class="guest-login-hint" data-i18n="auth.guestHint">無需建立帳號即可直接開玩（訪客分數不列入正式排行榜）</p>
                 </div>
                 <p id="auth-message" class="status-message" role="status" aria-live="polite"></p>
             </div>
@@ -138,26 +139,26 @@
 
         <!-- 1.1 遊戲介紹與玩法說明（未登入時顯示，同時協助搜尋引擎收錄） -->
         <section id="seo-intro-section" class="seo-intro-section panel-wide" aria-label="遊戲介紹與規則">
-            <h2 class="seo-intro-heading">三大對戰模式，打開瀏覽器立即開戰</h2>
-            <p class="seo-intro-lead">Wordle PVP 將經典 5 字母英文猜字遊戲升級為即時多人競技場，支援電腦與手機虛擬鍵盤跨裝置連線。</p>
+            <h2 class="seo-intro-heading" data-i18n="seo.heading">三大對戰模式，打開瀏覽器立即開戰</h2>
+            <p class="seo-intro-lead" data-i18n="seo.lead">Wordle PVP 將經典 5 字母英文猜字遊戲升級為即時多人競技場，支援電腦與手機虛擬鍵盤跨裝置連線。</p>
             <div class="seo-cards-grid">
                 <article class="seo-card">
-                    <h3>單人自主練習</h3>
-                    <p>無時間壓力、隨時換題累積積分，適合練習五字英文單字推理與排除技巧。</p>
+                    <h3 data-i18n="seo.singleTitle">單人自主練習</h3>
+                    <p data-i18n="seo.singleDesc">無時間壓力、隨時換題累積積分，適合練習五字英文單字推理與排除技巧。</p>
                 </article>
                 <article class="seo-card">
-                    <h3>限時狂熱賽</h3>
-                    <p>3 分鐘倒數計時，所有人各自解題搶答，比拚誰在時間內解出最多單字。</p>
+                    <h3 data-i18n="seo.frenzyTitle">限時狂熱賽</h3>
+                    <p data-i18n="seo.frenzyDesc">3 分鐘倒數計時，所有人各自解題搶答，比拚誰在時間內解出最多單字。</p>
                 </article>
                 <article class="seo-card">
-                    <h3>同題搶答大亂鬥</h3>
-                    <p>共享線索大螢幕與私密草稿區，共 3 回合限時搶答，考驗手速與策略。</p>
+                    <h3 data-i18n="seo.battleTitle">同題搶答大亂鬥</h3>
+                    <p data-i18n="seo.battleDesc">共享線索大螢幕與私密草稿區，共 3 回合限時搶答，考驗手速與策略。</p>
                 </article>
             </div>
             <div class="seo-rule-pills">
-                <span class="rule-pill"><span class="rule-swatch swatch-correct" aria-hidden="true"></span>綠色：字母與位置皆正確</span>
-                <span class="rule-pill"><span class="rule-swatch swatch-present" aria-hidden="true"></span>黃色：字母存在但位置不同</span>
-                <span class="rule-pill"><span class="rule-swatch swatch-absent" aria-hidden="true"></span>灰色：單字不包含此字母</span>
+                <span class="rule-pill"><span class="rule-swatch swatch-correct" aria-hidden="true"></span><span data-i18n="seo.ruleGreen">綠色：字母與位置皆正確</span></span>
+                <span class="rule-pill"><span class="rule-swatch swatch-present" aria-hidden="true"></span><span data-i18n="seo.ruleYellow">黃色：字母存在但位置不同</span></span>
+                <span class="rule-pill"><span class="rule-swatch swatch-absent" aria-hidden="true"></span><span data-i18n="seo.ruleGray">灰色：單字不包含此字母</span></span>
             </div>
         </section>
 
@@ -166,12 +167,12 @@
             <h1 id="welcome-message" class="section-title"></h1>
             <div class="mode-grid">
                 <button type="button" class="mode-card mode-card-primary" onclick="joinSinglePlayer()">
-                    <span class="mode-card-title">單人模式</span>
-                    <span class="mode-card-desc">經典六次猜詞，累積個人歷史總分</span>
+                    <span class="mode-card-title" data-i18n="mode.singleTitle">單人模式</span>
+                    <span class="mode-card-desc" data-i18n="mode.singleDesc">經典六次猜詞，累積個人歷史總分</span>
                 </button>
                 <button type="button" class="mode-card" onclick="openMultiplayerLobby()">
-                    <span class="mode-card-title">多人對戰</span>
-                    <span class="mode-card-desc">建立或加入房間，挑戰限時狂熱賽與同題大亂鬥</span>
+                    <span class="mode-card-title" data-i18n="mode.multiTitle">多人對戰</span>
+                    <span class="mode-card-desc" data-i18n="mode.multiDesc">建立或加入房間，挑戰限時狂熱賽與同題大亂鬥</span>
                 </button>
             </div>
             <div class="mode-utility-row">
@@ -181,14 +182,14 @@
                         <line x1="12" y1="20" x2="12" y2="4"></line>
                         <line x1="6" y1="20" x2="6" y2="14"></line>
                     </svg>
-                    <span>排行榜</span>
+                    <span data-i18n="mode.leaderboard">排行榜</span>
                 </button>
                 <button type="button" class="btn btn-outline" onclick="openAccountInfo()">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
                         <circle cx="12" cy="7" r="4"></circle>
                     </svg>
-                    <span>帳號資訊</span>
+                    <span data-i18n="mode.account">帳號資訊</span>
                 </button>
             </div>
         </section>
@@ -196,96 +197,96 @@
         <!-- 1.6 多人連線大廳 -->
         <section id="multiplayer-lobby-section" class="panel-wide hidden">
             <div class="section-header">
-                <h1 class="section-title">多人連線大廳</h1>
-                <p class="section-subtitle">建立新房間或加入現有房間進行對決</p>
+                <h1 class="section-title" data-i18n="lobby.title">多人連線大廳</h1>
+                <p class="section-subtitle" data-i18n="lobby.subtitle">建立新房間或加入現有房間進行對決</p>
             </div>
 
             <div class="lobby-cards-container">
                 <div class="lobby-card">
-                    <h2 class="lobby-card-title">建立專屬房間</h2>
+                    <h2 class="lobby-card-title" data-i18n="lobby.createTitle">建立專屬房間</h2>
                     <div class="form-field">
-                        <label for="create-room-id">房間號碼</label>
-                        <input type="text" id="create-room-id" placeholder="例如：888">
+                        <label for="create-room-id" data-i18n="lobby.roomIdLabel">房間號碼</label>
+                        <input type="text" id="create-room-id" placeholder="例如：888" data-i18n-placeholder="lobby.createRoomPlaceholder">
                     </div>
                     <div class="input-row">
                         <div class="form-field flex-1">
-                            <label for="room-max-players">人數上限</label>
+                            <label for="room-max-players" data-i18n="lobby.maxPlayersLabel">人數上限</label>
                             <select id="room-max-players">
-                                <option value="2">2 人</option>
-                                <option value="3">3 人</option>
-                                <option value="4">4 人</option>
-                                <option value="5" selected>5 人</option>
-                                <option value="6">6 人</option>
-                                <option value="7">7 人</option>
-                                <option value="8">8 人</option>
-                                <option value="9">9 人</option>
-                                <option value="10">10 人</option>
+                                <option value="2" data-i18n="lobby.playersOption2">2 人</option>
+                                <option value="3" data-i18n="lobby.playersOption3">3 人</option>
+                                <option value="4" data-i18n="lobby.playersOption4">4 人</option>
+                                <option value="5" selected data-i18n="lobby.playersOption5">5 人</option>
+                                <option value="6" data-i18n="lobby.playersOption6">6 人</option>
+                                <option value="7" data-i18n="lobby.playersOption7">7 人</option>
+                                <option value="8" data-i18n="lobby.playersOption8">8 人</option>
+                                <option value="9" data-i18n="lobby.playersOption9">9 人</option>
+                                <option value="10" data-i18n="lobby.playersOption10">10 人</option>
                             </select>
                         </div>
                         <div class="form-field flex-1">
-                            <label for="room-privacy">房間隱私</label>
+                            <label for="room-privacy" data-i18n="lobby.privacyLabel">房間隱私</label>
                             <select id="room-privacy">
-                                <option value="public" selected>公開</option>
-                                <option value="private">私人</option>
+                                <option value="public" selected data-i18n="lobby.privacyPublic">公開</option>
+                                <option value="private" data-i18n="lobby.privacyPrivate">私人</option>
                             </select>
                         </div>
                     </div>
-                    <button type="button" class="btn btn-primary btn-block" onclick="createRoom()">建立房間</button>
+                    <button type="button" class="btn btn-primary btn-block" onclick="createRoom()" data-i18n="lobby.createBtn">建立房間</button>
                 </div>
 
                 <div class="lobby-card">
-                    <h2 class="lobby-card-title">加入現有房間</h2>
+                    <h2 class="lobby-card-title" data-i18n="lobby.joinTitle">加入現有房間</h2>
                     <div class="form-field">
-                        <label for="room-id">房間號碼</label>
-                        <input type="text" id="room-id" placeholder="輸入房號（例如：123）">
+                        <label for="room-id" data-i18n="lobby.roomIdLabel">房間號碼</label>
+                        <input type="text" id="room-id" placeholder="輸入房號（例如：123）" data-i18n-placeholder="lobby.joinRoomPlaceholder">
                     </div>
                     <div class="join-info-tip">
-                        <p>輸入公開或私人房號皆可直接加入對局。</p>
+                        <p data-i18n="lobby.joinTip">輸入公開或私人房號皆可直接加入對局。</p>
                     </div>
-                    <button type="button" class="btn btn-secondary-solid btn-block" onclick="joinGame()">加入房間</button>
+                    <button type="button" class="btn btn-secondary-solid btn-block" onclick="joinGame()" data-i18n="lobby.joinBtn">加入房間</button>
                 </div>
             </div>
 
             <div class="rooms-panel">
-                <h2 class="rooms-panel-title">可加入的房間列表</h2>
+                <h2 class="rooms-panel-title" data-i18n="lobby.roomsTitle">可加入的房間列表</h2>
                 <div id="available-rooms-list" class="available-rooms-list">
-                    <div class="room-list-empty">目前沒有活躍的公開房間</div>
+                    <div class="room-list-empty" data-i18n="lobby.roomsEmpty">目前沒有活躍的公開房間</div>
                 </div>
             </div>
 
             <div class="section-footer">
-                <button type="button" class="btn btn-ghost" onclick="closeMultiplayerLobby()">返回模式選擇</button>
+                <button type="button" class="btn btn-ghost" onclick="closeMultiplayerLobby()" data-i18n="lobby.backBtn">返回模式選擇</button>
             </div>
         </section>
 
         <!-- 1.8 多人連線準備大廳 -->
         <section id="waiting-room-section" class="panel-medium hidden">
             <div class="section-header">
-                <h1 class="section-title">準備大廳 · 房間 <span id="display-room-id"></span></h1>
+                <h1 class="section-title"><span data-i18n="waiting.titlePrefix">準備大廳 · 房間</span> <span id="display-room-id"></span></h1>
             </div>
 
             <div id="frenzy-result-message" class="result-banner hidden">
-                <h2 id="result-title" class="result-banner-title">遊戲結算</h2>
+                <h2 id="result-title" class="result-banner-title" data-i18n="waiting.resultDefaultTitle">遊戲結算</h2>
                 <div id="frenzy-winners-text" class="result-banner-body"></div>
             </div>
 
             <div class="waiting-grid">
                 <div class="surface-card waiting-card">
-                    <h2 class="waiting-card-title">玩家列表</h2>
+                    <h2 class="waiting-card-title" data-i18n="waiting.playersTitle">玩家列表</h2>
                     <ul id="waiting-players-list" class="players-list"></ul>
                 </div>
 
                 <div class="surface-card waiting-card">
-                    <h2 class="waiting-card-title">遊戲模式</h2>
+                    <h2 class="waiting-card-title" data-i18n="waiting.modeTitle">遊戲模式</h2>
                     <div class="form-field">
-                        <select id="game-mode-select" disabled aria-label="遊戲模式">
-                            <option value="frenzy" selected>限時狂熱賽（預設）</option>
-                            <option value="battle">同題搶答大亂鬥（Shared Grid Battle）</option>
-                            <option value="speedrun" disabled>同題競速搶分賽（開發中）</option>
+                        <select id="game-mode-select" disabled aria-label="遊戲模式" data-i18n-aria="waiting.modeTitle">
+                            <option value="frenzy" selected data-i18n="waiting.modeFrenzy">限時狂熱賽（預設）</option>
+                            <option value="battle" data-i18n="waiting.modeBattle">同題搶答大亂鬥（Shared Grid Battle）</option>
+                            <option value="speedrun" disabled data-i18n="waiting.modeSpeedrun">同題競速搶分賽（開發中）</option>
                         </select>
                     </div>
-                    <p id="host-message" class="muted-note">等待房主選擇模式並開始遊戲...</p>
-                    <button id="btn-start-game" type="button" class="btn btn-primary btn-block hidden" onclick="startGame()">開始遊戲</button>
+                    <p id="host-message" class="muted-note" data-i18n="waiting.hostWaiting">等待房主選擇模式並開始遊戲...</p>
+                    <button id="btn-start-game" type="button" class="btn btn-primary btn-block hidden" onclick="startGame()" data-i18n="waiting.startGame">開始遊戲</button>
                 </div>
             </div>
         </section>
@@ -295,17 +296,17 @@
             <!-- 多人模式側邊欄（桌機左側；手機自動重排） -->
             <aside id="scoreboard-container" class="game-sidebar">
                 <div id="timer-container" class="sidebar-card timer-card hidden">
-                    <div id="timer-title" class="sidebar-label">剩餘時間</div>
+                    <div id="timer-title" class="sidebar-label" data-i18n="game.timerLeft">剩餘時間</div>
                     <div id="frenzy-timer" class="timer-value">03:00</div>
                 </div>
 
                 <div id="scoreboard-area" class="sidebar-card scoreboard-card hidden">
-                    <h2 class="sidebar-heading">即時計分板</h2>
+                    <h2 class="sidebar-heading" data-i18n="game.scoreboardTitle">即時計分板</h2>
                     <div id="score-list" class="score-list"></div>
                 </div>
 
                 <div id="battle-guess-log" class="sidebar-card guess-log-card hidden">
-                    <h2 class="sidebar-heading">猜測紀錄</h2>
+                    <h2 class="sidebar-heading" data-i18n="game.guessLogTitle">猜測紀錄</h2>
                     <div id="battle-guess-log-list" class="guess-log-list"></div>
                 </div>
             </aside>
@@ -313,13 +314,13 @@
             <!-- 核心遊戲區 -->
             <div id="wordle-area" class="game-play-area">
                 <div id="single-player-stats" class="single-stats-bar hidden">
-                    <span>單人模式</span>
+                    <span data-i18n="game.singleModeLabel">單人模式</span>
                     <span class="stats-sep" aria-hidden="true">·</span>
-                    <span>歷史總分 <strong id="my-total-score">0</strong> 分</span>
+                    <span><span data-i18n="game.totalScoreLabel">歷史總分</span> <strong id="my-total-score">0</strong> <span data-i18n="game.scoreUnit">分</span></span>
                 </div>
 
                 <div id="battle-round-indicator" class="round-indicator hidden">
-                    大亂鬥 · 第 <span id="battle-current-round">1</span> / 3 回合
+                    <span data-i18n="game.battleRoundPrefix">大亂鬥 · 第</span> <span id="battle-current-round">1</span> / 3 <span data-i18n="game.battleRoundSuffix">回合</span>
                 </div>
 
                 <div id="message-box" class="message-box" role="status" aria-live="polite"></div>
@@ -331,7 +332,7 @@
                 <!-- 大亂鬥個人草稿列 -->
                 <div id="private-draft-container" class="private-draft-container hidden">
                     <div class="draft-header">
-                        <span class="draft-label">個人草稿區（對手不可見）</span>
+                        <span class="draft-label" data-i18n="game.draftLabel">個人草稿區（對手不可見）</span>
                         <span id="draft-remaining-badge" class="draft-badge">已猜測 0 次</span>
                     </div>
                     <div id="private-draft-row" class="private-draft-row">
@@ -341,11 +342,11 @@
                         <div class="cell private-cell" id="draft-cell-3"></div>
                         <div class="cell private-cell" id="draft-cell-4"></div>
                     </div>
-                    <p id="private-draft-tip" class="draft-tip">輸入 5 個字母並按 <kbd class="keycap">Enter</kbd> 搶先送出</p>
+                    <p id="private-draft-tip" class="draft-tip" data-i18n-html="game.draftTipHtml">輸入 5 個字母並按 <kbd class="keycap">Enter</kbd> 搶先送出</p>
                 </div>
 
                 <!-- 原版固定置中虛擬鍵盤 -->
-                <div id="virtual-keyboard" class="virtual-keyboard" role="group" aria-label="虛擬鍵盤">
+                <div id="virtual-keyboard" class="virtual-keyboard" role="group" aria-label="虛擬鍵盤" data-i18n-aria="game.keyboardAria">
                     <div class="keyboard-row">
                         <button type="button" class="key" data-key="q">Q</button>
                         <button type="button" class="key" data-key="w">W</button>
@@ -380,7 +381,7 @@
                         <button type="button" class="key" data-key="b">B</button>
                         <button type="button" class="key" data-key="n">N</button>
                         <button type="button" class="key" data-key="m">M</button>
-                        <button type="button" class="key wide-key" data-key="backspace" aria-label="退格">
+                        <button type="button" class="key wide-key" data-key="backspace" aria-label="退格" data-i18n-aria="game.backspaceAria">
                             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                 <path d="M21 4H8l-7 8 7 8h13a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z"></path>
                                 <line x1="18" y1="9" x2="12" y2="15"></line>
@@ -393,7 +394,7 @@
                 {% if enable_admin_cheat %}
                 <!-- 管理員目標單字提示（僅在 ENABLE_ADMIN_CHEAT=true 時渲染） -->
                 <div id="admin-cheat-card" class="admin-card hidden">
-                    <span class="admin-label">Admin 目標單字</span>
+                    <span class="admin-label" data-i18n="game.adminTargetLabel">Admin 目標單字</span>
                     <strong id="admin-target-display" class="admin-target">-----</strong>
                 </div>
                 {% endif %}
@@ -405,8 +406,8 @@
     <div id="leaderboard-section" class="modal-overlay" onclick="handleModalBackdropClick(event, 'leaderboard-section')">
         <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="leaderboard-modal-title">
             <div class="modal-header">
-                <h2 id="leaderboard-modal-title" class="modal-title">排行榜</h2>
-                <button type="button" class="icon-btn" onclick="closeLeaderboard()" aria-label="關閉排行榜" title="關閉">
+                <h2 id="leaderboard-modal-title" class="modal-title" data-i18n="lb.title">排行榜</h2>
+                <button type="button" class="icon-btn" onclick="closeLeaderboard()" aria-label="關閉" title="關閉" data-i18n-aria="modal.close" data-i18n-title="modal.close">
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <line x1="18" y1="6" x2="6" y2="18"></line>
                         <line x1="6" y1="6" x2="18" y2="18"></line>
@@ -414,9 +415,9 @@
                 </button>
             </div>
             <div class="modal-tabs" role="tablist">
-                <button id="btn-lb-total" type="button" class="tab-btn active" onclick="fetchLeaderboard('total_score')">總得分</button>
-                <button id="btn-lb-frenzy" type="button" class="tab-btn" onclick="fetchLeaderboard('frenzy_wins')">狂熱賽勝場</button>
-                <button id="btn-lb-battle" type="button" class="tab-btn" onclick="fetchLeaderboard('battle_wins')">大亂鬥勝場</button>
+                <button id="btn-lb-total" type="button" class="tab-btn active" onclick="fetchLeaderboard('total_score')" data-i18n="lb.tabTotal">總得分</button>
+                <button id="btn-lb-frenzy" type="button" class="tab-btn" onclick="fetchLeaderboard('frenzy_wins')" data-i18n="lb.tabFrenzy">狂熱賽勝場</button>
+                <button id="btn-lb-battle" type="button" class="tab-btn" onclick="fetchLeaderboard('battle_wins')" data-i18n="lb.tabBattle">大亂鬥勝場</button>
             </div>
             <div id="leaderboard-list" class="leaderboard-list"></div>
         </div>
@@ -426,8 +427,8 @@
     <div id="account-info-section" class="modal-overlay" onclick="handleModalBackdropClick(event, 'account-info-section')">
         <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="account-modal-title">
             <div class="modal-header">
-                <h2 id="account-modal-title" class="modal-title">帳號資訊</h2>
-                <button type="button" class="icon-btn" onclick="closeAccountInfo()" aria-label="關閉帳號資訊" title="關閉">
+                <h2 id="account-modal-title" class="modal-title" data-i18n="acc.title">帳號資訊</h2>
+                <button type="button" class="icon-btn" onclick="closeAccountInfo()" aria-label="關閉" title="關閉" data-i18n-aria="modal.close" data-i18n-title="modal.close">
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <line x1="18" y1="6" x2="6" y2="18"></line>
                         <line x1="6" y1="6" x2="18" y2="18"></line>
@@ -436,39 +437,39 @@
             </div>
 
             <div id="guest-account-banner" class="guest-account-banner hidden">
-                <h3 class="guest-banner-title">您目前為訪客試玩模式</h3>
-                <p>訪客帳號可完整體驗單人模式與多人連線對戰，但戰績與分數不會永久保存或計入全球排行榜。</p>
-                <p>若想保留戰績與爭奪排行榜名次，請點選右上角登出後免費註冊專屬帳號。</p>
+                <h3 class="guest-banner-title" data-i18n="acc.guestTitle">您目前為訪客試玩模式</h3>
+                <p data-i18n="acc.guestDesc1">訪客帳號可完整體驗單人模式與多人連線對戰，但戰績與分數不會永久保存或計入全球排行榜。</p>
+                <p data-i18n="acc.guestDesc2">若想保留戰績與爭奪排行榜名次，請點選右上角登出後免費註冊專屬帳號。</p>
             </div>
 
             <div id="account-stats-card">
                 <div class="stats-summary-grid">
                     <div class="stat-box">
                         <div id="acc-total-score" class="stat-value">0</div>
-                        <div class="stat-label">總得分</div>
+                        <div class="stat-label" data-i18n="acc.totalScore">總得分</div>
                     </div>
                     <div class="stat-box">
                         <div id="acc-frenzy-wins" class="stat-value">0</div>
-                        <div class="stat-label">狂熱賽勝場</div>
+                        <div class="stat-label" data-i18n="acc.frenzyWins">狂熱賽勝場</div>
                     </div>
                     <div class="stat-box">
                         <div id="acc-battle-wins" class="stat-value">0</div>
-                        <div class="stat-label">大亂鬥勝場</div>
+                        <div class="stat-label" data-i18n="acc.battleWins">大亂鬥勝場</div>
                     </div>
                 </div>
 
                 <div class="modal-tabs" role="tablist">
-                    <button id="btn-hist-frenzy" type="button" class="tab-btn active" onclick="switchHistoryTab('frenzy')">狂熱賽紀錄</button>
-                    <button id="btn-hist-battle" type="button" class="tab-btn" onclick="switchHistoryTab('battle')">大亂鬥紀錄</button>
+                    <button id="btn-hist-frenzy" type="button" class="tab-btn active" onclick="switchHistoryTab('frenzy')" data-i18n="acc.tabFrenzy">狂熱賽紀錄</button>
+                    <button id="btn-hist-battle" type="button" class="tab-btn" onclick="switchHistoryTab('battle')" data-i18n="acc.tabBattle">大亂鬥紀錄</button>
                 </div>
 
                 <div id="frenzy-history-container">
-                    <h3 class="history-heading">最近 10 場狂熱賽戰績</h3>
+                    <h3 class="history-heading" data-i18n="acc.recentFrenzy">最近 10 場狂熱賽戰績</h3>
                     <div id="acc-recent-games" class="history-list"></div>
                 </div>
 
                 <div id="battle-history-container" class="hidden">
-                    <h3 class="history-heading">最近 10 場大亂鬥戰績</h3>
+                    <h3 class="history-heading" data-i18n="acc.recentBattle">最近 10 場大亂鬥戰績</h3>
                     <div id="acc-recent-battle-games" class="history-list"></div>
                 </div>
             </div>
@@ -476,6 +477,7 @@
     </div>
 
     <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.7.5/socket.io.min.js"></script>
+    <script src="/static/i18n.js"></script>
     <script src="/static/game.js"></script>
 </body>
 </html>

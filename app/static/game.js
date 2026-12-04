@@ -24,9 +24,17 @@ let frenzyTimerInterval = null;
 let frenzyTimeLeft = 180;
 let roundCountdownInterval = null;
 
-// 虛擬鍵盤字母狀態
+// 虛擬鍵盤字母狀態與語系快取
 let keyStates = {};
 let currentHistoryTab = "frenzy";
+let currentGameMode = "single";
+let lastRoomsList = null;
+let lastWaitingRoomData = null;
+let lastScoreboardData = null;
+let lastLeaderboardType = "total_score";
+let lastLeaderboardData = null;
+let lastAccountData = null;
+let lastDraftGuessCount = 0;
 
 // --- 基礎 DOM 與安全輔助函式 ---
 function showEl(el) {
@@ -75,9 +83,10 @@ function applyTheme(theme) {
 
     const btn = document.getElementById("btn-theme-toggle");
     if (btn) {
+        const label = isDark ? t("header.switchToLight") : t("header.switchToDark");
         btn.setAttribute("aria-pressed", isDark ? "true" : "false");
-        btn.setAttribute("title", isDark ? "切換為淺色模式" : "切換為深色模式");
-        btn.setAttribute("aria-label", isDark ? "切換為淺色模式" : "切換為深色模式");
+        btn.setAttribute("title", label);
+        btn.setAttribute("aria-label", label);
     }
 }
 
@@ -185,14 +194,14 @@ function showToast(text, variant = "default", duration = 1600) {
 function showBattleGuessToast(username, word, isCorrect = false) {
     const upperWord = String(word || "").toUpperCase();
     if (isCorrect) {
-        showToast(`${username} 猜中 ${upperWord} (+1 分)`, "correct", 1800);
+        showToast(t("game.toastBattleCorrect", { name: username, word: upperWord }), "correct", 1800);
     } else {
-        showToast(`${username} 送出 ${upperWord}`, "default", 1400);
+        showToast(t("game.toastBattleGuess", { name: username, word: upperWord }), "default", 1400);
     }
 }
 
 function showFrenzyScoreToast(username) {
-    showToast(`${username} 答對得分 (+1 分)`, "correct", 1600);
+    showToast(t("game.toastFrenzyScore", { name: username }), "correct", 1600);
 }
 
 function shakeActiveRow() {
@@ -240,6 +249,10 @@ function leaveRoom() {
     currentRoom = "";
     isSinglePlayer = false;
     isBattleMode = false;
+    currentGameMode = "single";
+    lastWaitingRoomData = null;
+    lastScoreboardData = null;
+    lastDraftGuessCount = 0;
 
     if (frenzyTimerInterval) clearInterval(frenzyTimerInterval);
     if (roundCountdownInterval) clearInterval(roundCountdownInterval);
@@ -286,15 +299,16 @@ function initGrid() {
     resetKeyboardColors();
 
     myRemainingGuesses = 0;
+    lastDraftGuessCount = 0;
     const badge = document.getElementById("draft-remaining-badge");
     if (badge) {
-        badge.textContent = "已猜測 0 次";
+        badge.textContent = t("game.draftCount", { count: 0 });
         badge.className = "draft-badge";
     }
 
     const tip = document.getElementById("private-draft-tip");
     if (tip) {
-        tip.innerHTML = '輸入 5 個字母並按 <kbd class="keycap">Enter</kbd> 搶先送出';
+        tip.innerHTML = t("game.draftTipHtml");
     }
 
     const logList = document.getElementById("battle-guess-log-list");
@@ -490,7 +504,7 @@ async function register() {
     const p = document.getElementById("password").value;
 
     if (!u || !p) {
-        setAuthMessage("請輸入帳號與密碼！", "error");
+        setAuthMessage(t("auth.missingCredentials"), "error");
         return;
     }
 
@@ -502,9 +516,18 @@ async function register() {
     const data = await res.json();
 
     if (res.ok) {
-        setAuthMessage(data.message, "success");
+        setAuthMessage(translateServerMessage(data.message), "success");
     } else {
-        setAuthMessage(data.message, "error");
+        setAuthMessage(translateServerMessage(data.message), "error");
+    }
+}
+
+function renderWelcomeMessage() {
+    const welcome = document.getElementById("welcome-message");
+    if (welcome && currentUser) {
+        welcome.textContent = isGuest
+            ? t("mode.welcomeGuest", { name: currentUser })
+            : t("mode.welcomeBack", { name: currentUser });
     }
 }
 
@@ -518,12 +541,7 @@ function enterMainLobby(username, guestFlag = false, adminFlag = false) {
     hideEl(document.getElementById("seo-intro-section"));
     showEl(document.getElementById("mode-selection-section"));
 
-    const welcome = document.getElementById("welcome-message");
-    if (welcome) {
-        welcome.textContent = isGuest
-            ? `歡迎試玩，${currentUser}（訪客模式）`
-            : `歡迎回來，${currentUser}`;
-    }
+    renderWelcomeMessage();
     updateHeaderContext("mode-selection");
 }
 
@@ -545,7 +563,7 @@ async function login() {
     const p = document.getElementById("password").value;
 
     if (!u || !p) {
-        setAuthMessage("請輸入帳號與密碼！", "error");
+        setAuthMessage(t("auth.missingCredentials"), "error");
         return;
     }
 
@@ -565,7 +583,7 @@ async function login() {
 
         enterMainLobby(data.username, data.is_guest, data.is_admin);
     } else {
-        setAuthMessage(data.message, "error");
+        setAuthMessage(translateServerMessage(data.message), "error");
     }
 }
 
@@ -579,10 +597,13 @@ async function guestLogin() {
             socket.connect();
             enterMainLobby(data.username, true, false);
         } else {
-            setAuthMessage(data.message || "訪客登入失敗，請稍後再試", "error");
+            setAuthMessage(
+                data.message ? translateServerMessage(data.message) : t("auth.guestFailed"),
+                "error"
+            );
         }
     } catch (e) {
-        setAuthMessage("網路連線異常，請稍後再試", "error");
+        setAuthMessage(t("auth.networkError"), "error");
     }
 }
 
@@ -592,6 +613,7 @@ function joinSinglePlayer() {
 
     isSinglePlayer = true;
     isBattleMode = false;
+    currentGameMode = "single";
     currentRoom = "single_" + currentUser;
 
     socket.emit("join_single_player", { username: currentUser });
@@ -624,7 +646,7 @@ function createRoom() {
 
     const roomId = roomInput ? roomInput.value.trim() : "";
     if (!roomId) {
-        showToast("請輸入房間號碼");
+        showToast(t("lobby.enterRoomId"));
         return;
     }
 
@@ -655,7 +677,7 @@ function joinGame() {
     currentRoom = roomInput ? roomInput.value.trim() : "";
 
     if (!currentRoom) {
-        showToast("請輸入房間號碼");
+        showToast(t("lobby.enterRoomId"));
         return;
     }
 
@@ -675,7 +697,7 @@ function submitGuess() {
     let guess = "";
     if (isBattleMode) {
         if (draftCol !== 5) {
-            const msg = "請輸入 5 個字母";
+            const msg = t("game.needFiveLetters");
             setMessage(msg, "error");
             showToast(msg);
             shakeActiveRow();
@@ -687,7 +709,7 @@ function submitGuess() {
         }
     } else {
         if (currentCol !== 5) {
-            const msg = "請輸入 5 個字母";
+            const msg = t("game.needFiveLetters");
             setMessage(msg, "error");
             showToast(msg);
             shakeActiveRow();
@@ -712,9 +734,9 @@ socket.on("update_total_score", function (data) {
     if (scoreEl) scoreEl.textContent = data.total_score;
 });
 
-socket.on("update_scoreboard", function (players_data) {
+function renderScoreboard(players_data) {
     const scoreList = document.getElementById("score-list");
-    if (!scoreList) return;
+    if (!scoreList || !players_data) return;
     scoreList.innerHTML = "";
 
     const hasRemainingGuesses = Object.values(players_data).some(
@@ -737,13 +759,16 @@ socket.on("update_scoreboard", function (players_data) {
 
         let displayName = `${index + 1}. ${username}`;
         if (isBattleMode && data.guess_count !== undefined) {
-            displayName += ` (已猜 ${data.guess_count} 次)`;
+            displayName = t("game.battleGuessCount", {
+                name: displayName,
+                count: data.guess_count,
+            });
         }
         nameDiv.textContent = displayName;
 
         const scoreDiv = document.createElement("div");
         scoreDiv.className = "player-score";
-        scoreDiv.textContent = `${data.score} 分`;
+        scoreDiv.textContent = `${data.score} ${t("game.scoreUnit")}`;
 
         row.appendChild(nameDiv);
         row.appendChild(scoreDiv);
@@ -752,19 +777,24 @@ socket.on("update_scoreboard", function (players_data) {
 
     if (isBattleMode && players_data[currentUser] !== undefined) {
         const myData = players_data[currentUser];
-        const guessCount = myData.guess_count !== undefined ? myData.guess_count : 0;
+        lastDraftGuessCount = myData.guess_count !== undefined ? myData.guess_count : 0;
 
         const badge = document.getElementById("draft-remaining-badge");
         if (badge) {
-            badge.textContent = `已猜測 ${guessCount} 次`;
+            badge.textContent = t("game.draftCount", { count: lastDraftGuessCount });
             badge.className = "draft-badge";
         }
 
         const tip = document.getElementById("private-draft-tip");
         if (tip) {
-            tip.innerHTML = '輸入 5 個字母並按 <kbd class="keycap">Enter</kbd> 搶先送出';
+            tip.innerHTML = t("game.draftTipHtml");
         }
     }
+}
+
+socket.on("update_scoreboard", function (players_data) {
+    lastScoreboardData = players_data;
+    renderScoreboard(players_data);
 });
 
 socket.on("guess_result", function (result) {
@@ -793,15 +823,17 @@ socket.on("guess_result", function (result) {
         }, index * 110);
     });
 
+    const translatedMsg = translateServerMessage(result.message);
+
     if (result.is_correct) {
-        setMessage(`${result.message} 準備切換下一題...`, "success");
-        showToast(result.message, "correct", 1500);
+        setMessage(t("game.correctNext", { message: translatedMsg }), "success");
+        showToast(translatedMsg, "correct", 1500);
         setTimeout(() => {
             if (gridGeneration === activeGeneration) initGrid();
         }, 1500);
     } else if (result.guesses_exhausted || evaluatedRow + 1 >= 6) {
-        setMessage("已用盡 6 次機會，正在更換新單字...", "error");
-        showToast("已用盡 6 次機會", "default", 1500);
+        setMessage(t("game.exhaustedNext"), "error");
+        showToast(t("game.exhaustedToast"), "default", 1500);
         setTimeout(() => {
             if (gridGeneration !== activeGeneration) return;
             if (!result.guesses_exhausted) {
@@ -810,13 +842,14 @@ socket.on("guess_result", function (result) {
             initGrid();
         }, 1500);
     } else {
-        setMessage(result.message, "neutral");
+        setMessage(translatedMsg, "neutral");
     }
 });
 
 socket.on("guess_error", function (data) {
-    setMessage(data.message, "error");
-    showToast(data.message);
+    const translated = translateServerMessage(data.message);
+    setMessage(translated, "error");
+    showToast(translated);
     shakeActiveRow();
 });
 
@@ -829,9 +862,9 @@ socket.on("admin_target_word", function (data) {
     }
 });
 
-socket.on("update_waiting_room", function (data) {
+function renderWaitingRoom(data) {
     const list = document.getElementById("waiting-players-list");
-    if (!list) return;
+    if (!list || !data) return;
     list.innerHTML = "";
 
     data.players.forEach((p) => {
@@ -845,7 +878,7 @@ socket.on("update_waiting_room", function (data) {
         if (p === data.host) {
             const badge = document.createElement("span");
             badge.className = "host-badge";
-            badge.textContent = "房主";
+            badge.textContent = t("waiting.hostBadge");
             li.appendChild(badge);
         }
 
@@ -866,6 +899,11 @@ socket.on("update_waiting_room", function (data) {
         hideEl(btnStart);
         showEl(msg);
     }
+}
+
+socket.on("update_waiting_room", function (data) {
+    lastWaitingRoomData = data;
+    renderWaitingRoom(data);
 });
 
 function startGame() {
@@ -879,6 +917,7 @@ function startGame() {
 }
 
 socket.on("game_started", function (data) {
+    currentGameMode = data.mode || "frenzy";
     hideEl(document.getElementById("waiting-room-section"));
     const gameSection = document.getElementById("game-section");
     if (gameSection) {
@@ -921,7 +960,7 @@ function startCountdownTimer(mode, endTime) {
 
     const timerTitle = document.getElementById("timer-title");
     if (timerTitle) {
-        timerTitle.textContent = mode === "battle" ? "本回合剩餘時間" : "剩餘時間";
+        timerTitle.textContent = mode === "battle" ? t("game.timerRoundLeft") : t("game.timerLeft");
     }
 
     showEl(document.getElementById("timer-container"));
@@ -974,8 +1013,11 @@ socket.on("frenzy_game_over", function (data) {
 
     if (resultBox && resultTitle && winnersText) {
         showEl(resultBox);
-        resultTitle.textContent = "時間到 · 遊戲結算";
-        winnersText.textContent = `優勝玩家：${winners.join(", ")}（${maxScore} 分）`;
+        resultTitle.textContent = t("waiting.frenzyOverTitle");
+        winnersText.textContent = t("waiting.frenzyWinners", {
+            winners: winners.join(", "),
+            score: maxScore,
+        });
     }
 
     hideEl(document.getElementById("game-section"));
@@ -990,7 +1032,7 @@ socket.on("frenzy_player_scored", function (data) {
 });
 
 socket.on("join_error", function (data) {
-    showToast(data.message);
+    showToast(translateServerMessage(data.message));
     currentRoom = "";
     hideEl(document.getElementById("waiting-room-section"));
     showEl(document.getElementById("multiplayer-lobby-section"));
@@ -1090,12 +1132,16 @@ socket.on("battle_round_over", function (data) {
     if (roundCountdownInterval) clearInterval(roundCountdownInterval);
 
     const winMsg = data.winner
-        ? `玩家 ${data.winner} 答對了！本回合結束。`
-        : "猜測次數已用盡，本回合平局結束。";
+        ? t("game.battleRoundWinner", { winner: data.winner })
+        : t("game.battleRoundDraw");
     const answerText = String(data.target || "").toUpperCase();
 
     setMessage(
-        `${winMsg}\n答案：${answerText}（${data.next_round_delay} 秒後開啟下一回合）`,
+        t("game.battleRoundAnswer", {
+            msg: winMsg,
+            answer: answerText,
+            seconds: data.next_round_delay,
+        }),
         data.winner ? "success" : "info"
     );
 
@@ -1103,7 +1149,11 @@ socket.on("battle_round_over", function (data) {
     roundCountdownInterval = setInterval(() => {
         if (secondsLeft > 0) {
             setMessage(
-                `${winMsg}\n答案：${answerText}（${secondsLeft} 秒後開啟下一回合）`,
+                t("game.battleRoundAnswer", {
+                    msg: winMsg,
+                    answer: answerText,
+                    seconds: secondsLeft,
+                }),
                 data.winner ? "success" : "info"
             );
             secondsLeft--;
@@ -1148,18 +1198,20 @@ socket.on("battle_game_over", function (data) {
 
     if (resultBox && resultTitle && winnersText) {
         showEl(resultBox);
-        resultTitle.textContent = "大亂鬥完賽 · 最終結算";
+        resultTitle.textContent = t("waiting.battleOverTitle");
         winnersText.innerHTML = "";
 
         const summary = document.createElement("div");
-        summary.textContent = `總冠軍：${(data.winners || []).join(", ")}`;
+        summary.textContent = t("waiting.battleChampion", {
+            winners: (data.winners || []).join(", "),
+        });
         winnersText.appendChild(summary);
 
         const ul = document.createElement("ul");
         ul.className = "result-score-list";
         Object.entries(data.final_scores || {}).forEach(([user, info]) => {
             const li = document.createElement("li");
-            li.textContent = `${user}：${info.score} 分`;
+            li.textContent = t("waiting.scoreLine", { user, score: info.score });
             ul.appendChild(li);
         });
         winnersText.appendChild(ul);
@@ -1178,7 +1230,43 @@ function closeLeaderboard() {
     if (modal) modal.classList.remove("open");
 }
 
+function renderLeaderboardList(type, data) {
+    const list = document.getElementById("leaderboard-list");
+    if (!list) return;
+    list.innerHTML = "";
+
+    if (!data || data.length === 0) {
+        const empty = document.createElement("p");
+        empty.className = "history-empty";
+        empty.textContent = t("lb.empty");
+        list.appendChild(empty);
+        return;
+    }
+
+    const unit =
+        type === "frenzy_wins" || type === "battle_wins"
+            ? ` ${t("game.winUnit")}`
+            : ` ${t("game.scoreUnit")}`;
+    data.forEach((p, index) => {
+        const row = document.createElement("div");
+        row.className = "score-row" + (index === 0 && p.score > 0 ? " first-place" : "");
+
+        const nameDiv = document.createElement("div");
+        nameDiv.className = "player-name";
+        nameDiv.textContent = `#${index + 1} ${p.username}`;
+
+        const scoreDiv = document.createElement("div");
+        scoreDiv.className = "player-score";
+        scoreDiv.textContent = p.score + unit;
+
+        row.appendChild(nameDiv);
+        row.appendChild(scoreDiv);
+        list.appendChild(row);
+    });
+}
+
 async function fetchLeaderboard(type) {
+    lastLeaderboardType = type;
     const tabMap = {
         total_score: document.getElementById("btn-lb-total"),
         frenzy_wins: document.getElementById("btn-lb-frenzy"),
@@ -1196,36 +1284,8 @@ async function fetchLeaderboard(type) {
 
     const res = await fetch(`/api/leaderboard?type=${encodeURIComponent(type)}`);
     const data = await res.json();
-
-    const list = document.getElementById("leaderboard-list");
-    if (!list) return;
-    list.innerHTML = "";
-
-    if (!data || data.length === 0) {
-        const empty = document.createElement("p");
-        empty.className = "history-empty";
-        empty.textContent = "尚無排行資料";
-        list.appendChild(empty);
-        return;
-    }
-
-    const unit = type === "frenzy_wins" || type === "battle_wins" ? " 勝" : " 分";
-    data.forEach((p, index) => {
-        const row = document.createElement("div");
-        row.className = "score-row" + (index === 0 && p.score > 0 ? " first-place" : "");
-
-        const nameDiv = document.createElement("div");
-        nameDiv.className = "player-name";
-        nameDiv.textContent = `#${index + 1} ${p.username}`;
-
-        const scoreDiv = document.createElement("div");
-        scoreDiv.className = "player-score";
-        scoreDiv.textContent = p.score + unit;
-
-        row.appendChild(nameDiv);
-        row.appendChild(scoreDiv);
-        list.appendChild(row);
-    });
+    lastLeaderboardData = data;
+    renderLeaderboardList(type, data);
 }
 
 // --- 帳號資訊 Modal 邏輯 ---
@@ -1247,6 +1307,26 @@ function switchHistoryTab(tab) {
         hideEl(frenzyContainer);
         showEl(battleContainer);
     }
+}
+
+function renderAccountData(data) {
+    if (!data || data.status !== "success") return;
+    const totalEl = document.getElementById("acc-total-score");
+    const frenzyEl = document.getElementById("acc-frenzy-wins");
+    const battleEl = document.getElementById("acc-battle-wins");
+
+    if (totalEl) totalEl.textContent = data.total_score;
+    if (frenzyEl) frenzyEl.textContent = data.frenzy_wins;
+    if (battleEl) battleEl.textContent = data.battle_wins || 0;
+
+    renderHistoryList(
+        document.getElementById("acc-recent-games"),
+        data.recent_games
+    );
+    renderHistoryList(
+        document.getElementById("acc-recent-battle-games"),
+        data.recent_battle_games
+    );
 }
 
 async function openAccountInfo() {
@@ -1274,22 +1354,8 @@ async function openAccountInfo() {
     const data = await res.json();
 
     if (data.status === "success") {
-        const totalEl = document.getElementById("acc-total-score");
-        const frenzyEl = document.getElementById("acc-frenzy-wins");
-        const battleEl = document.getElementById("acc-battle-wins");
-
-        if (totalEl) totalEl.textContent = data.total_score;
-        if (frenzyEl) frenzyEl.textContent = data.frenzy_wins;
-        if (battleEl) battleEl.textContent = data.battle_wins || 0;
-
-        renderHistoryList(
-            document.getElementById("acc-recent-games"),
-            data.recent_games
-        );
-        renderHistoryList(
-            document.getElementById("acc-recent-battle-games"),
-            data.recent_battle_games
-        );
+        lastAccountData = data;
+        renderAccountData(data);
     }
 }
 
@@ -1300,7 +1366,7 @@ function renderHistoryList(container, games) {
     if (!games || games.length === 0) {
         const empty = document.createElement("p");
         empty.className = "history-empty";
-        empty.textContent = "尚無戰績";
+        empty.textContent = t("acc.empty");
         container.appendChild(empty);
         return;
     }
@@ -1319,7 +1385,7 @@ function createRecentGameRow(g) {
 
     const scoreSpan = document.createElement("span");
     scoreSpan.className = "history-score";
-    scoreSpan.textContent = `${g.score} 分`;
+    scoreSpan.textContent = `${g.score} ${t("game.scoreUnit")}`;
 
     const dateSpan = document.createElement("span");
     dateSpan.className = "history-date";
@@ -1330,7 +1396,7 @@ function createRecentGameRow(g) {
 
     const rightDiv = document.createElement("div");
     rightDiv.className = "history-badge";
-    rightDiv.textContent = g.is_win ? "勝" : "敗";
+    rightDiv.textContent = g.is_win ? t("acc.win") : t("acc.loss");
 
     row.appendChild(leftDiv);
     row.appendChild(rightDiv);
@@ -1368,7 +1434,7 @@ function closeMultiplayerLobby() {
 }
 
 // --- 公開房間列表更新 ---
-socket.on("update_rooms_list", function (rooms) {
+function renderRoomsList(rooms) {
     const roomsList = document.getElementById("available-rooms-list");
     if (!roomsList) return;
 
@@ -1377,7 +1443,7 @@ socket.on("update_rooms_list", function (rooms) {
     if (!rooms || rooms.length === 0) {
         const emptyDiv = document.createElement("div");
         emptyDiv.className = "room-list-empty";
-        emptyDiv.textContent = "目前沒有活躍的公開房間";
+        emptyDiv.textContent = t("lobby.roomsEmpty");
         roomsList.appendChild(emptyDiv);
         return;
     }
@@ -1391,17 +1457,20 @@ socket.on("update_rooms_list", function (rooms) {
 
         const titleText = document.createElement("span");
         titleText.className = "room-title-text";
-        titleText.textContent = `房間 ${room.room_id}`;
+        titleText.textContent = t("lobby.roomTitle", { id: room.room_id });
         infoDiv.appendChild(titleText);
 
         const detailsDiv = document.createElement("div");
         detailsDiv.className = "room-details";
 
         const hostSpan = document.createElement("span");
-        hostSpan.textContent = `房主：${room.host}`;
+        hostSpan.textContent = t("lobby.roomHost", { host: room.host });
 
         const playersSpan = document.createElement("span");
-        playersSpan.textContent = `人數：${room.player_count} / ${room.max_players}`;
+        playersSpan.textContent = t("lobby.roomPlayers", {
+            count: room.player_count,
+            max: room.max_players,
+        });
 
         detailsDiv.appendChild(hostSpan);
         detailsDiv.appendChild(playersSpan);
@@ -1417,17 +1486,17 @@ socket.on("update_rooms_list", function (rooms) {
 
         if (room.is_playing) {
             badge.className = "room-badge room-badge-playing";
-            badge.textContent = "遊戲中";
+            badge.textContent = t("lobby.statusPlaying");
 
             btn.className = "room-join-btn btn-disabled";
             btn.disabled = true;
-            btn.textContent = "遊戲中";
+            btn.textContent = t("lobby.statusPlaying");
         } else {
             badge.className = "room-badge room-badge-waiting";
-            badge.textContent = "等待中";
+            badge.textContent = t("lobby.statusWaiting");
 
             btn.className = "room-join-btn";
-            btn.textContent = "加入";
+            btn.textContent = t("lobby.joinAction");
             btn.onclick = function () {
                 const input = document.getElementById("room-id");
                 if (input) {
@@ -1443,9 +1512,43 @@ socket.on("update_rooms_list", function (rooms) {
 
         roomsList.appendChild(card);
     });
+}
+
+socket.on("update_rooms_list", function (rooms) {
+    lastRoomsList = rooms;
+    renderRoomsList(rooms);
 });
 
+// 切換語系時同步更新動態渲染區塊
+window.onLanguageChange = function () {
+    const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+    applyTheme(isDark ? "dark" : "light");
+    renderWelcomeMessage();
+
+    const timerTitle = document.getElementById("timer-title");
+    if (timerTitle) {
+        timerTitle.textContent =
+            currentGameMode === "battle" ? t("game.timerRoundLeft") : t("game.timerLeft");
+    }
+
+    const badge = document.getElementById("draft-remaining-badge");
+    if (badge) {
+        badge.textContent = t("game.draftCount", { count: lastDraftGuessCount });
+    }
+
+    if (lastRoomsList !== null) renderRoomsList(lastRoomsList);
+    if (lastWaitingRoomData !== null) renderWaitingRoom(lastWaitingRoomData);
+    if (lastScoreboardData !== null) renderScoreboard(lastScoreboardData);
+    if (lastLeaderboardData !== null) {
+        renderLeaderboardList(lastLeaderboardType, lastLeaderboardData);
+    }
+    if (lastAccountData !== null && !isGuest) {
+        renderAccountData(lastAccountData);
+    }
+};
+
 // --- 啟動初始化 ---
+initLanguage();
 initTheme();
 initVirtualKeyboard();
 initInputShortcuts();
