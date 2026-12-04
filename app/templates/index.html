@@ -3,7 +3,20 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Wordle PVP</title>
+    <title>Wordle PVP — 多人線上 Wordle 搶分對戰遊戲</title>
+    <meta name="description" content="免費多人線上 Wordle 對戰遊戲！支援單人練習、3 分鐘限時狂熱賽與同題搶答大亂鬥，免下載打開瀏覽器就能與好友跨裝置即時對決。">
+    <meta name="keywords" content="Wordle, Wordle PVP, 多人 Wordle, 線上猜字遊戲, 英文單字對戰, Multiplayer Wordle">
+    <link rel="canonical" href="{{ site_url }}/">
+    <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
+    <meta property="og:title" content="Wordle PVP — 多人線上 Wordle 搶分對戰遊戲">
+    <meta property="og:description" content="免費多人線上 Wordle 對戰遊戲！支援單人練習、限時狂熱賽與同題搶答大亂鬥，免註冊也能立即試玩。">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="{{ site_url }}/">
+    <meta property="og:locale" content="zh_TW">
+    <meta name="twitter:card" content="summary">
+    {% if google_site_verification %}
+    <meta name="google-site-verification" content="{{ google_site_verification }}">
+    {% endif %}
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Newsreader:opsz,wght@6..72,700;6..72,800&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
@@ -115,7 +128,36 @@
                     <button type="button" class="btn btn-primary" onclick="login()">登入</button>
                     <button type="button" class="btn btn-secondary" onclick="register()">註冊帳號</button>
                 </div>
+                <div class="guest-login-wrapper">
+                    <button type="button" class="btn btn-outline btn-block" onclick="guestLogin()">免註冊訪客快速試玩</button>
+                    <p class="guest-login-hint">無需建立帳號即可直接開玩（訪客分數不列入正式排行榜）</p>
+                </div>
                 <p id="auth-message" class="status-message" role="status" aria-live="polite"></p>
+            </div>
+        </section>
+
+        <!-- 1.1 遊戲介紹與玩法說明（未登入時顯示，同時協助搜尋引擎收錄） -->
+        <section id="seo-intro-section" class="seo-intro-section panel-wide" aria-label="遊戲介紹與規則">
+            <h2 class="seo-intro-heading">三大對戰模式，打開瀏覽器立即開戰</h2>
+            <p class="seo-intro-lead">Wordle PVP 將經典 5 字母英文猜字遊戲升級為即時多人競技場，支援電腦與手機虛擬鍵盤跨裝置連線。</p>
+            <div class="seo-cards-grid">
+                <article class="seo-card">
+                    <h3>單人自主練習</h3>
+                    <p>無時間壓力、隨時換題累積積分，適合練習五字英文單字推理與排除技巧。</p>
+                </article>
+                <article class="seo-card">
+                    <h3>限時狂熱賽</h3>
+                    <p>3 分鐘倒數計時，所有人各自解題搶答，比拚誰在時間內解出最多單字。</p>
+                </article>
+                <article class="seo-card">
+                    <h3>同題搶答大亂鬥</h3>
+                    <p>共享線索大螢幕與私密草稿區，共 3 回合限時搶答，考驗手速與策略。</p>
+                </article>
+            </div>
+            <div class="seo-rule-pills">
+                <span class="rule-pill"><span class="rule-swatch swatch-correct" aria-hidden="true"></span>綠色：字母與位置皆正確</span>
+                <span class="rule-pill"><span class="rule-swatch swatch-present" aria-hidden="true"></span>黃色：字母存在但位置不同</span>
+                <span class="rule-pill"><span class="rule-swatch swatch-absent" aria-hidden="true"></span>灰色：單字不包含此字母</span>
             </div>
         </section>
 
@@ -348,11 +390,13 @@
                     </div>
                 </div>
 
-                <!-- 管理員目標單字提示（僅在後端允許時顯示） -->
+                {% if enable_admin_cheat %}
+                <!-- 管理員目標單字提示（僅在 ENABLE_ADMIN_CHEAT=true 時渲染） -->
                 <div id="admin-cheat-card" class="admin-card hidden">
                     <span class="admin-label">Admin 目標單字</span>
                     <strong id="admin-target-display" class="admin-target">-----</strong>
                 </div>
+                {% endif %}
             </div>
         </section>
     </main>
@@ -391,39 +435,47 @@
                 </button>
             </div>
 
-            <div class="stats-summary-grid">
-                <div class="stat-box">
-                    <div id="acc-total-score" class="stat-value">0</div>
-                    <div class="stat-label">總得分</div>
-                </div>
-                <div class="stat-box">
-                    <div id="acc-frenzy-wins" class="stat-value">0</div>
-                    <div class="stat-label">狂熱賽勝場</div>
-                </div>
-                <div class="stat-box">
-                    <div id="acc-battle-wins" class="stat-value">0</div>
-                    <div class="stat-label">大亂鬥勝場</div>
-                </div>
+            <div id="guest-account-banner" class="guest-account-banner hidden">
+                <h3 class="guest-banner-title">您目前為訪客試玩模式</h3>
+                <p>訪客帳號可完整體驗單人模式與多人連線對戰，但戰績與分數不會永久保存或計入全球排行榜。</p>
+                <p>若想保留戰績與爭奪排行榜名次，請點選右上角登出後免費註冊專屬帳號。</p>
             </div>
 
-            <div class="modal-tabs" role="tablist">
-                <button id="btn-hist-frenzy" type="button" class="tab-btn active" onclick="switchHistoryTab('frenzy')">狂熱賽紀錄</button>
-                <button id="btn-hist-battle" type="button" class="tab-btn" onclick="switchHistoryTab('battle')">大亂鬥紀錄</button>
-            </div>
+            <div id="account-stats-card">
+                <div class="stats-summary-grid">
+                    <div class="stat-box">
+                        <div id="acc-total-score" class="stat-value">0</div>
+                        <div class="stat-label">總得分</div>
+                    </div>
+                    <div class="stat-box">
+                        <div id="acc-frenzy-wins" class="stat-value">0</div>
+                        <div class="stat-label">狂熱賽勝場</div>
+                    </div>
+                    <div class="stat-box">
+                        <div id="acc-battle-wins" class="stat-value">0</div>
+                        <div class="stat-label">大亂鬥勝場</div>
+                    </div>
+                </div>
 
-            <div id="frenzy-history-container">
-                <h3 class="history-heading">最近 10 場狂熱賽戰績</h3>
-                <div id="acc-recent-games" class="history-list"></div>
-            </div>
+                <div class="modal-tabs" role="tablist">
+                    <button id="btn-hist-frenzy" type="button" class="tab-btn active" onclick="switchHistoryTab('frenzy')">狂熱賽紀錄</button>
+                    <button id="btn-hist-battle" type="button" class="tab-btn" onclick="switchHistoryTab('battle')">大亂鬥紀錄</button>
+                </div>
 
-            <div id="battle-history-container" class="hidden">
-                <h3 class="history-heading">最近 10 場大亂鬥戰績</h3>
-                <div id="acc-recent-battle-games" class="history-list"></div>
+                <div id="frenzy-history-container">
+                    <h3 class="history-heading">最近 10 場狂熱賽戰績</h3>
+                    <div id="acc-recent-games" class="history-list"></div>
+                </div>
+
+                <div id="battle-history-container" class="hidden">
+                    <h3 class="history-heading">最近 10 場大亂鬥戰績</h3>
+                    <div id="acc-recent-battle-games" class="history-list"></div>
+                </div>
             </div>
         </div>
     </div>
 
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.0.1/socket.io.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.7.5/socket.io.min.js"></script>
     <script src="/static/game.js"></script>
 </body>
 </html>

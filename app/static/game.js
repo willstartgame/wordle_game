@@ -5,6 +5,8 @@ const socket = io();
 let currentRoom = "";
 let currentUser = "";
 let isSinglePlayer = false;
+let isGuest = false;
+let isAdmin = false;
 
 // Wordle 棋盤狀態
 let currentRow = 0;
@@ -226,6 +228,8 @@ async function logout() {
     }
     setTimeout(() => {
         currentUser = "";
+        isGuest = false;
+        isAdmin = false;
         location.reload();
     }, 100);
 }
@@ -298,8 +302,8 @@ function initGrid() {
         logList.innerHTML = "";
     }
 
-    // 如果是管理員 will，索取當前題目的正確答案（由後端依環境變數開關決定是否回應）
-    if (currentUser === "will" && currentRoom) {
+    // 若為管理員且後端啟用測試輔助，索取當前題目的正確答案
+    if (isAdmin && currentRoom) {
         socket.emit("get_admin_target", { room_id: currentRoom, username: currentUser });
     }
 }
@@ -504,6 +508,38 @@ async function register() {
     }
 }
 
+function enterMainLobby(username, guestFlag = false, adminFlag = false) {
+    currentUser = username;
+    isGuest = Boolean(guestFlag);
+    isAdmin = Boolean(adminFlag);
+
+    hideEl(document.getElementById("logo-section"));
+    hideEl(document.getElementById("auth-section"));
+    hideEl(document.getElementById("seo-intro-section"));
+    showEl(document.getElementById("mode-selection-section"));
+
+    const welcome = document.getElementById("welcome-message");
+    if (welcome) {
+        welcome.textContent = isGuest
+            ? `歡迎試玩，${currentUser}（訪客模式）`
+            : `歡迎回來，${currentUser}`;
+    }
+    updateHeaderContext("mode-selection");
+}
+
+async function checkExistingSession() {
+    try {
+        const res = await fetch("/api/me");
+        if (!res.ok) return;
+        const data = await res.json();
+        if (data.logged_in && data.username) {
+            enterMainLobby(data.username, data.is_guest, data.is_admin);
+        }
+    } catch (e) {
+        console.error("Session check error:", e);
+    }
+}
+
 async function login() {
     const u = document.getElementById("username").value;
     const p = document.getElementById("password").value;
@@ -521,24 +557,32 @@ async function login() {
     const data = await res.json();
 
     if (res.ok) {
-        currentUser = data.username;
         setAuthMessage("", "success");
 
         // 同步更新後的登入 Session Cookie 至 Socket 連線
         socket.disconnect();
         socket.connect();
 
-        hideEl(document.getElementById("logo-section"));
-        hideEl(document.getElementById("auth-section"));
-        showEl(document.getElementById("mode-selection-section"));
-
-        const welcome = document.getElementById("welcome-message");
-        if (welcome) {
-            welcome.textContent = `歡迎回來，${currentUser}`;
-        }
-        updateHeaderContext("mode-selection");
+        enterMainLobby(data.username, data.is_guest, data.is_admin);
     } else {
         setAuthMessage(data.message, "error");
+    }
+}
+
+async function guestLogin() {
+    try {
+        const res = await fetch("/api/guest_login", { method: "POST" });
+        const data = await res.json();
+        if (res.ok && data.username) {
+            setAuthMessage("", "success");
+            socket.disconnect();
+            socket.connect();
+            enterMainLobby(data.username, true, false);
+        } else {
+            setAuthMessage(data.message || "訪客登入失敗，請稍後再試", "error");
+        }
+    } catch (e) {
+        setAuthMessage("網路連線異常，請稍後再試", "error");
     }
 }
 
@@ -1211,6 +1255,17 @@ async function openAccountInfo() {
     const modal = document.getElementById("account-info-section");
     if (modal) modal.classList.add("open");
 
+    const guestBanner = document.getElementById("guest-account-banner");
+    const statsCard = document.getElementById("account-stats-card");
+    if (isGuest) {
+        showEl(guestBanner);
+        hideEl(statsCard);
+        return;
+    }
+
+    hideEl(guestBanner);
+    showEl(statsCard);
+
     switchHistoryTab("frenzy");
 
     const res = await fetch(
@@ -1395,3 +1450,4 @@ initTheme();
 initVirtualKeyboard();
 initInputShortcuts();
 updateHeaderContext("auth");
+checkExistingSession();

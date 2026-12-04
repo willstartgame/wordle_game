@@ -1549,3 +1549,137 @@ select:disabled {
         padding: 16px;
     }
 }
+
+/* --- 16. Guest Login, Guest Banner & SEO Intro Section --- */
+.guest-login-wrapper {
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border-subtle);
+    text-align: center;
+}
+
+.guest-login-hint {
+    margin: 8px 0 0;
+    font-size: 0.8rem;
+    line-height: 1.45;
+    color: var(--text-secondary);
+}
+
+.guest-account-banner {
+    background-color: var(--bg-subtle);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--color-present);
+    border-radius: 4px;
+    padding: 16px;
+    text-align: left;
+}
+
+.guest-banner-title {
+    margin: 0 0 8px 0;
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--text-primary);
+}
+
+.guest-account-banner p {
+    margin: 6px 0 0;
+    font-size: 0.9rem;
+    line-height: 1.55;
+    color: var(--text-secondary);
+}
+
+.seo-intro-section {
+    margin-top: 28px;
+    padding-top: 24px;
+    border-top: 1px solid var(--border-subtle);
+    text-align: center;
+}
+
+.seo-intro-heading {
+    margin: 0 0 8px 0;
+    font-size: 1.12rem;
+    font-weight: 700;
+    color: var(--text-primary);
+}
+
+.seo-intro-lead {
+    margin: 0 auto 20px;
+    max-width: 560px;
+    font-size: 0.9rem;
+    line-height: 1.55;
+    color: var(--text-secondary);
+}
+
+.seo-cards-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    text-align: left;
+    margin-bottom: 18px;
+}
+
+.seo-card {
+    background-color: var(--bg-subtle);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 16px;
+}
+
+.seo-card h3 {
+    margin: 0 0 6px 0;
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--text-primary);
+}
+
+.seo-card p {
+    margin: 0;
+    font-size: 0.85rem;
+    line-height: 1.5;
+    color: var(--text-secondary);
+}
+
+.seo-rule-pills {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+}
+
+.rule-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 12px;
+    background-color: var(--bg-subtle);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    font-size: 0.84rem;
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.rule-swatch {
+    width: 14px;
+    height: 14px;
+    display: inline-block;
+    flex-shrink: 0;
+}
+
+.swatch-correct {
+    background-color: var(--color-correct);
+}
+
+.swatch-present {
+    background-color: var(--color-present);
+}
+
+.swatch-absent {
+    background-color: var(--color-absent);
+}
+
+@media (max-width: 820px) {
+    .seo-cards-grid {
+        grid-template-columns: 1fr;
+    }
+}
