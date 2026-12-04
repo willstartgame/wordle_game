@@ -3,134 +3,172 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Wordle PVP — 多人線上 Wordle 搶分對戰遊戲</title>
-    <meta name="description" content="免費多人線上 Wordle 對戰遊戲！支援單人練習、3 分鐘限時狂熱賽與同題搶答大亂鬥，免下載打開瀏覽器就能與好友跨裝置即時對決。">
-    <meta name="keywords" content="Wordle, Wordle PVP, 多人 Wordle, 線上猜字遊戲, 英文單字對戰, Multiplayer Wordle">
-    <link rel="canonical" href="{{ site_url }}/">
-    <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
-    <meta property="og:title" content="Wordle PVP — 多人線上 Wordle 搶分對戰遊戲">
-    <meta property="og:description" content="免費多人線上 Wordle 對戰遊戲！支援單人練習、限時狂熱賽與同題搶答大亂鬥，免註冊也能立即試玩。">
-    <meta property="og:type" content="website">
-    <meta property="og:url" content="{{ site_url }}/">
-    <meta property="og:locale" content="zh_TW">
-    <meta name="twitter:card" content="summary">
-    {% if google_site_verification %}
-    <meta name="google-site-verification" content="{{ google_site_verification }}">
-    {% endif %}
-    <!-- 載入樣式表 -->
+    <title>Wordle PVP</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Newsreader:opsz,wght@6..72,700;6..72,800&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+    <script>
+        (function () {
+            try {
+                if (localStorage.getItem("wordle_theme") === "dark") {
+                    document.documentElement.setAttribute("data-theme", "dark");
+                }
+            } catch (e) {}
+        })();
+    </script>
     <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
-    <!-- 設定選單 (預設隱藏，登入後才顯示) -->
-    <div id="settings-container" style="display: none; position: absolute; top: 20px; left: 20px;">
-        <button onclick="toggleSettings()" style="background: none; border: none; font-size: 24px; cursor: pointer; padding: 5px; color: #333;">⚙️</button>
-        <div id="settings-menu" style="display: none; position: absolute; top: 40px; left: 0; background: white; border: 1px solid #ccc; border-radius: 8px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); padding: 10px; width: 120px; z-index: 100;">
-            <button id="btn-leave-room" onclick="leaveRoom()" style="display: none; width: 100%; margin-bottom: 5px; background-color: #f44336; padding: 8px; font-size: 14px;">退出房間</button>
-            <button id="btn-logout" onclick="logout()" style="width: 100%; background-color: #666; padding: 8px; font-size: 14px;">登出</button>
+    <!-- 全站固定頂部導覽列 -->
+    <header id="app-header" class="app-header">
+        <div class="header-left">
+            <button id="btn-header-back" class="icon-btn header-action-hidden" type="button" onclick="closeMultiplayerLobby()" aria-label="返回模式選擇" title="返回模式選擇">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M15 18l-6-6 6-6"></path>
+                </svg>
+            </button>
+            <button id="btn-leave-room" class="icon-btn icon-btn-danger header-action-hidden" type="button" onclick="leaveRoom()" aria-label="離開房間" title="離開房間">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+                    <polyline points="16 17 21 12 16 7"></polyline>
+                    <line x1="21" y1="12" x2="9" y2="12"></line>
+                </svg>
+            </button>
         </div>
-    </div>
 
-    <div id="app-container">
-        <!-- LOGO 區塊 -->
-        <div id="logo-section" class="logo-container">
-            <div class="logo-main-wrapper">
-                <!-- WORDLE Part -->
-                <div class="logo-wordle">
-                    <span class="logo-tile tile-green animate-flip" style="--delay: 1;">W</span>
-                    <span class="logo-tile tile-yellow animate-flip" style="--delay: 2;">O</span>
-                    <span class="logo-tile tile-gray animate-flip" style="--delay: 3;">R</span>
-                    <span class="logo-tile tile-green animate-flip" style="--delay: 4;">D</span>
-                    <span class="logo-tile tile-yellow animate-flip" style="--delay: 5;">L</span>
-                    <span class="logo-tile tile-green animate-flip" style="--delay: 6;">E</span>
+        <div class="header-center">
+            <div class="brand-wordmark">
+                <span class="brand-title">Wordle</span>
+                <span class="brand-tag">PVP</span>
+            </div>
+        </div>
+
+        <div class="header-right">
+            <div id="settings-container" class="header-auth-actions header-action-hidden">
+                <button class="icon-btn" type="button" onclick="openLeaderboard()" aria-label="排行榜" title="排行榜">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <line x1="18" y1="20" x2="18" y2="10"></line>
+                        <line x1="12" y1="20" x2="12" y2="4"></line>
+                        <line x1="6" y1="20" x2="6" y2="14"></line>
+                    </svg>
+                </button>
+                <button class="icon-btn" type="button" onclick="openAccountInfo()" aria-label="帳號資訊" title="帳號資訊">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                        <circle cx="12" cy="7" r="4"></circle>
+                    </svg>
+                </button>
+                <button id="btn-logout" class="icon-btn" type="button" onclick="logout()" aria-label="登出" title="登出">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+                        <polyline points="16 17 21 12 16 7"></polyline>
+                        <line x1="21" y1="12" x2="9" y2="12"></line>
+                    </svg>
+                </button>
+            </div>
+            <button id="btn-theme-toggle" class="icon-btn" type="button" onclick="toggleTheme()" aria-label="切換深淺色主題" title="切換深淺色主題">
+                <svg class="icon-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                </svg>
+                <svg class="icon-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="5"></circle>
+                    <line x1="12" y1="1" x2="12" y2="3"></line>
+                    <line x1="12" y1="21" x2="12" y2="23"></line>
+                    <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                    <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                    <line x1="1" y1="12" x2="3" y2="12"></line>
+                    <line x1="21" y1="12" x2="23" y2="12"></line>
+                    <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                    <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+                </svg>
+            </button>
+        </div>
+    </header>
+
+    <main id="app-container" class="app-main">
+        <!-- 登入頁面標誌 -->
+        <section id="logo-section" class="auth-hero">
+            <div class="hero-tiles" aria-hidden="true">
+                <span class="hero-tile tile-correct">W</span>
+                <span class="hero-tile tile-present">O</span>
+                <span class="hero-tile tile-absent">R</span>
+                <span class="hero-tile tile-correct">D</span>
+                <span class="hero-tile tile-present">L</span>
+                <span class="hero-tile tile-correct">E</span>
+            </div>
+            <p class="hero-subtitle">多人線上對決</p>
+        </section>
+
+        <!-- 1. 登入與註冊區 -->
+        <section id="auth-section" class="panel-narrow">
+            <div class="surface-card auth-card">
+                <h1 class="card-heading">登入或註冊</h1>
+                <div class="form-field">
+                    <label for="username">玩家名稱</label>
+                    <input type="text" id="username" placeholder="輸入玩家名稱" autocomplete="username">
                 </div>
-                <!-- PVP Badge -->
-                <div class="logo-pvp-combat animate-pop-in-badge">
-                    <div class="logo-pvp-neon-badge">
-                        <span class="pvp-text">PVP</span>
-                    </div>
+                <div class="form-field">
+                    <label for="password">密碼</label>
+                    <input type="password" id="password" placeholder="輸入密碼" autocomplete="current-password">
                 </div>
-            </div>
-            <h2 class="logo-subtitle">多人連線線上對決搶分戰</h2>
-        </div>
-
-        <!-- 1. 登入與註冊區（Auth Section） -->
-        <div id="auth-section" style="text-align: center;">
-            <h3>請先登入或註冊</h3>
-            <div style="margin-bottom: 10px;">
-                <input type="text" id="username" placeholder="輸入玩家名稱" style="padding: 10px; font-size: 1em;">
-            </div>
-            <div style="margin-bottom: 15px;">
-                <input type="password" id="password" placeholder="輸入密碼" style="padding: 10px; font-size: 1em;">
-            </div>
-            <div>
-                <button onclick="login()" style="margin-right: 10px;">登入</button>
-                <button onclick="register()" style="background-color: #2196F3;">註冊帳號</button>
-            </div>
-            <div class="guest-login-wrapper">
-                <button type="button" onclick="guestLogin()" class="btn-guest">⚡ 免註冊訪客快速試玩</button>
-                <p class="guest-login-hint">無需建立帳號即可直接開玩（訪客分數不列入正式排行榜）</p>
-            </div>
-            <p id="auth-message" style="color: red; margin-top: 10px;"></p>
-        </div>
-
-        <!-- 1.1 遊戲介紹與玩法說明（未登入時顯示，同時協助搜尋引擎收錄） -->
-        <section id="seo-intro-section" class="seo-intro-section" aria-label="遊戲介紹與規則">
-            <h3 class="seo-intro-heading">🎮 三大對戰模式，打開瀏覽器立即開戰</h3>
-            <p class="seo-intro-lead">Wordle PVP 將經典 5 字母英文猜字遊戲升級為即時多人競技場，支援電腦與手機虛擬鍵盤跨裝置連線。</p>
-            <div class="seo-cards-grid">
-                <article class="seo-card">
-                    <h4>🌱 單人自主練習</h4>
-                    <p>無時間壓力、隨時換題累積積分，適合練習五字英文單字推理與排除技巧。</p>
-                </article>
-                <article class="seo-card">
-                    <h4>🔥 限時狂熱賽</h4>
-                    <p>3 分鐘倒數計時，所有人各自解題搶答，比拚誰在時間內解出最多單字！</p>
-                </article>
-                <article class="seo-card">
-                    <h4>⚔️ 同題搶答大亂鬥</h4>
-                    <p>共享線索大螢幕與私密草稿區，共 3 回合限時搶尾刀，考驗手速與策略。</p>
-                </article>
-            </div>
-            <div class="seo-rule-pills">
-                <span class="rule-pill rule-green">🟩 綠色：字母與位置皆正確</span>
-                <span class="rule-pill rule-yellow">🟨 黃色：字母存在但位置不同</span>
-                <span class="rule-pill rule-gray">⬜ 灰色：單字不包含此字母</span>
+                <div class="auth-actions">
+                    <button type="button" class="btn btn-primary" onclick="login()">登入</button>
+                    <button type="button" class="btn btn-secondary" onclick="register()">註冊帳號</button>
+                </div>
+                <p id="auth-message" class="status-message" role="status" aria-live="polite"></p>
             </div>
         </section>
 
-        <!-- 1.5 模式選擇區 (登入後顯示) -->
-        <div id="mode-selection-section" style="display: none; text-align: center;">
-            <h3 id="welcome-message" style="font-size: 1.5em; margin-bottom: 25px; color: #333;"></h3>
-            
-            <div style="display: flex; justify-content: center; gap: 20px; margin-bottom: 30px; flex-wrap: wrap;">
-                <button onclick="joinSinglePlayer()" style="background: linear-gradient(135deg, #4CAF50, #81C784); font-size: 1.3em; padding: 20px 40px; border-radius: 12px; box-shadow: 0 4px 15px rgba(76, 175, 80, 0.3); font-weight: bold; min-width: 180px; transition: transform 0.2s; border: none; cursor: pointer;">🎮 單人模式</button>
-                <button onclick="openMultiplayerLobby()" style="background: linear-gradient(135deg, #2196F3, #64B5F6); font-size: 1.3em; padding: 20px 40px; border-radius: 12px; box-shadow: 0 4px 15px rgba(33, 150, 243, 0.3); font-weight: bold; min-width: 180px; transition: transform 0.2s; border: none; cursor: pointer;">⚔️ 多人模式</button>
+        <!-- 1.5 模式選擇區 -->
+        <section id="mode-selection-section" class="panel-medium hidden">
+            <h1 id="welcome-message" class="section-title"></h1>
+            <div class="mode-grid">
+                <button type="button" class="mode-card mode-card-primary" onclick="joinSinglePlayer()">
+                    <span class="mode-card-title">單人模式</span>
+                    <span class="mode-card-desc">經典六次猜詞，累積個人歷史總分</span>
+                </button>
+                <button type="button" class="mode-card" onclick="openMultiplayerLobby()">
+                    <span class="mode-card-title">多人對戰</span>
+                    <span class="mode-card-desc">建立或加入房間，挑戰限時狂熱賽與同題大亂鬥</span>
+                </button>
             </div>
-            
-            <div style="margin-top: 20px; border-top: 1px solid #eee; padding-top: 25px;">
-                <button onclick="openLeaderboard()" style="background-color: #787c7e; font-size: 1em; padding: 10px 20px; margin-right: 10px; border-radius: 8px;">🏆 查看排行榜</button>
-                <button onclick="openAccountInfo()" style="background-color: #9c27b0; font-size: 1em; padding: 10px 20px; border-radius: 8px;">👤 帳號資訊</button>
+            <div class="mode-utility-row">
+                <button type="button" class="btn btn-outline" onclick="openLeaderboard()">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <line x1="18" y1="20" x2="18" y2="10"></line>
+                        <line x1="12" y1="20" x2="12" y2="4"></line>
+                        <line x1="6" y1="20" x2="6" y2="14"></line>
+                    </svg>
+                    <span>排行榜</span>
+                </button>
+                <button type="button" class="btn btn-outline" onclick="openAccountInfo()">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                        <circle cx="12" cy="7" r="4"></circle>
+                    </svg>
+                    <span>帳號資訊</span>
+                </button>
             </div>
-        </div>
+        </section>
 
-        <!-- 1.5.5 多人模式連線大廳 (點選多人模式後顯示) -->
-        <div id="multiplayer-lobby-section" style="display: none; text-align: center;">
-            <h2 style="font-size: 2em; margin-bottom: 10px; color: #2196F3;">⚔️ 多人連線大廳</h2>
-            <p style="color: #666; margin-bottom: 25px;">建立新房間或加入現有的房間與其他玩家對決！</p>
-            
-            <!-- 雙卡片：建立房間與加入房間分流 -->
+        <!-- 1.6 多人連線大廳 -->
+        <section id="multiplayer-lobby-section" class="panel-wide hidden">
+            <div class="section-header">
+                <h1 class="section-title">多人連線大廳</h1>
+                <p class="section-subtitle">建立新房間或加入現有房間進行對決</p>
+            </div>
+
             <div class="lobby-cards-container">
-                <!-- Card 1: 建立專屬房間 -->
-                <div class="lobby-card create-card">
-                    <h3 class="card-title">➕ 建立專屬房間</h3>
-                    <div class="input-group">
+                <div class="lobby-card">
+                    <h2 class="lobby-card-title">建立專屬房間</h2>
+                    <div class="form-field">
                         <label for="create-room-id">房間號碼</label>
-                        <input type="text" id="create-room-id" placeholder="例如: 888" style="box-sizing: border-box;">
+                        <input type="text" id="create-room-id" placeholder="例如：888">
                     </div>
                     <div class="input-row">
-                        <div class="input-group flex-1">
+                        <div class="form-field flex-1">
                             <label for="room-max-players">人數上限</label>
-                            <select id="room-max-players" style="box-sizing: border-box;">
+                            <select id="room-max-players">
                                 <option value="2">2 人</option>
                                 <option value="3">3 人</option>
                                 <option value="4">4 人</option>
@@ -142,261 +180,250 @@
                                 <option value="10">10 人</option>
                             </select>
                         </div>
-                        <div class="input-group flex-1">
+                        <div class="form-field flex-1">
                             <label for="room-privacy">房間隱私</label>
-                            <select id="room-privacy" style="box-sizing: border-box;">
-                                <option value="public" selected>🌐 公開</option>
-                                <option value="private">🔒 私人</option>
+                            <select id="room-privacy">
+                                <option value="public" selected>公開</option>
+                                <option value="private">私人</option>
                             </select>
                         </div>
                     </div>
-                    <button onclick="createRoom()" class="lobby-btn btn-create">✨ 建立房間</button>
+                    <button type="button" class="btn btn-primary btn-block" onclick="createRoom()">建立房間</button>
                 </div>
 
-                <!-- Card 2: 進入現有房間 -->
-                <div class="lobby-card join-card">
-                    <h3 class="card-title">🔑 進入現有房間</h3>
-                    <div class="input-group">
+                <div class="lobby-card">
+                    <h2 class="lobby-card-title">加入現有房間</h2>
+                    <div class="form-field">
                         <label for="room-id">房間號碼</label>
-                        <input type="text" id="room-id" placeholder="輸入房間號碼 (例如: 123)" style="box-sizing: border-box;">
+                        <input type="text" id="room-id" placeholder="輸入房號（例如：123）">
                     </div>
                     <div class="join-info-tip">
-                        <p>💡 輸入公開或私人房號皆可直接加入對決！</p>
+                        <p>輸入公開或私人房號皆可直接加入對局。</p>
                     </div>
-                    <button onclick="joinGame()" class="lobby-btn btn-join">🚪 加入房間</button>
+                    <button type="button" class="btn btn-secondary-solid btn-block" onclick="joinGame()">加入房間</button>
                 </div>
             </div>
-            
-            <!-- 活躍房間列表容器 -->
-            <div style="max-width: 750px; margin: 0 auto 30px auto; background: #fff; padding: 24px; border-radius: 16px; border: 1.5px dashed #2196F3; background-color: rgba(33, 150, 243, 0.02); box-sizing: border-box;">
-                <h3 style="margin-top: 0; color: #2196F3; font-size: 1.25em; display: flex; align-items: center; justify-content: center; gap: 8px; font-weight: bold; border-bottom: 1px solid rgba(33,150,243,0.1); padding-bottom: 10px; margin-bottom: 15px;">
-                    🚪 可加入的房間列表
-                </h3>
-                <div id="available-rooms-list">
-                    <!-- 預設顯示無活躍房間提示，後續會透過 socket 實時渲染卡片 -->
-                    <div class="room-list-empty">
-                        <div class="room-list-empty-icon">🚪</div>
-                        <div>目前沒有活躍的房間，快去建立一個吧！</div>
-                    </div>
-                </div>
-            </div>
-            
-            <button onclick="closeMultiplayerLobby()" style="background-color: #f44336; font-size: 1.1em; padding: 12px 40px; border-radius: 10px; border: none; cursor: pointer; color: white; box-shadow: 0 4px 12px rgba(244, 67, 54, 0.25); font-weight: bold; transition: all 0.2s;">返回大廳</button>
-        </div>
 
-        <!-- 1.6 排行榜 -->
-        <div id="leaderboard-section" style="display: none; text-align: center;">
-            <h2>🏆 遊戲排行榜</h2>
-            <div style="margin-bottom: 20px;">
-                <button id="btn-lb-total" onclick="fetchLeaderboard('total_score')" style="margin-right: 10px; background-color: #4CAF50;">總得分</button>
-                <button id="btn-lb-frenzy" onclick="fetchLeaderboard('frenzy_wins')" style="margin-right: 10px; background-color: #787c7e;">狂熱賽勝場</button>
-                <button id="btn-lb-battle" onclick="fetchLeaderboard('battle_wins')" style="background-color: #787c7e;">大亂鬥勝場</button>
+            <div class="rooms-panel">
+                <h2 class="rooms-panel-title">可加入的房間列表</h2>
+                <div id="available-rooms-list" class="available-rooms-list">
+                    <div class="room-list-empty">目前沒有活躍的公開房間</div>
+                </div>
             </div>
-            <div id="leaderboard-list" style="display: flex; flex-direction: column; gap: 10px; text-align: left; max-width: 400px; margin: 0 auto 20px auto;">
-                <!-- 排行榜資料 -->
-            </div>
-            <button onclick="closeLeaderboard()" style="background-color: #f44336; font-size: 1.1em; padding: 10px 30px;">返回大廳</button>
-        </div>
 
-        <!-- 1.7 帳號資訊 -->
-        <div id="account-info-section" style="display: none; text-align: center;">
-            <h2>👤 帳號資訊</h2>
-            <div id="guest-account-banner" class="guest-account-banner" style="display: none;">
-                <h3>⚡ 您目前為訪客試玩模式</h3>
-                <p>訪客帳號可完整體驗單人模式與多人連線對戰，但戰績與分數不會永久保存或計入全球排行榜。</p>
-                <p>若想保留戰績與爭奪排行榜名次，請點選左上角 ⚙️ 登出後免費註冊專屬帳號！</p>
+            <div class="section-footer">
+                <button type="button" class="btn btn-ghost" onclick="closeMultiplayerLobby()">返回模式選擇</button>
             </div>
-            <div id="account-stats-card" style="margin: 20px auto; background: #f9f9f9; padding: 15px; border-radius: 8px; border: 1px solid #ddd; max-width: 450px; text-align: left;">
-                <h3 style="margin-top: 0;">📊 個人數據</h3>
-                <p style="font-size: 1.2em;">總得分：<strong id="acc-total-score" style="color: #4CAF50;">0</strong> 分</p>
-                <p style="font-size: 1.2em;">狂熱賽勝場：<strong id="acc-frenzy-wins" style="color: #2196F3;">0</strong> 勝</p>
-                <p style="font-size: 1.2em;">大亂鬥勝場：<strong id="acc-battle-wins" style="color: #9c27b0;">0</strong> 勝</p>
-                
-                <hr style="margin: 15px 0;">
-                
-                <!-- 歷史戰績頁籤 -->
-                <div style="display: flex; margin-bottom: 15px; gap: 10px;">
-                    <button id="btn-hist-frenzy" onclick="switchHistoryTab('frenzy')" style="flex: 1; padding: 8px; background-color: #2196F3; font-size: 0.95em;">狂熱賽紀錄</button>
-                    <button id="btn-hist-battle" onclick="switchHistoryTab('battle')" style="flex: 1; padding: 8px; background-color: #787c7e; font-size: 0.95em;">大亂鬥紀錄</button>
-                </div>
-                
-                <div id="frenzy-history-container">
-                    <h3>📜 最近 10 場狂熱賽戰績</h3>
-                    <div id="acc-recent-games" style="display: flex; flex-direction: column; gap: 10px; max-height: 300px; overflow-y: auto;">
-                        <!-- 戰績資料會透過 JS 載入 -->
-                    </div>
-                </div>
-                
-                <div id="battle-history-container" style="display: none;">
-                    <h3>⚔️ 最近 10 場大亂鬥戰績</h3>
-                    <div id="acc-recent-battle-games" style="display: flex; flex-direction: column; gap: 10px; max-height: 300px; overflow-y: auto;">
-                        <!-- 戰績資料會透過 JS 載入 -->
-                    </div>
-                </div>
-            </div>
-            <button onclick="closeAccountInfo()" style="background-color: #f44336; font-size: 1.1em; padding: 10px 30px;">返回大廳</button>
-        </div>
+        </section>
 
         <!-- 1.8 多人連線準備大廳 -->
-        <div id="waiting-room-section" style="display: none; text-align: center;">
-            <h2>🏠 準備大廳 - 房間 <span id="display-room-id"></span></h2>
-            
-            <!-- 結算提示框 -->
-            <div id="frenzy-result-message" style="display: none; background: #fffbf0; border: 2px solid #FFD700; padding: 15px; border-radius: 8px; margin-bottom: 20px;">
-                <h3 id="result-title" style="margin: 0 0 10px 0; color: #d32f2f;">⏱️ 時間到！遊戲結算</h3>
-                <p id="frenzy-winners-text" style="font-size: 1.2em; margin: 0; font-weight: bold;"></p>
+        <section id="waiting-room-section" class="panel-medium hidden">
+            <div class="section-header">
+                <h1 class="section-title">準備大廳 · 房間 <span id="display-room-id"></span></h1>
             </div>
 
-            <div style="margin: 20px auto; width: 60%; background: #f9f9f9; padding: 15px; border-radius: 8px; border: 1px solid #ddd;">
-                <h3>👑 玩家列表</h3>
-                <ul id="waiting-players-list" style="list-style-type: none; padding: 0; font-size: 1.2em;">
-                    <!-- 玩家名單會自動填入這裡 -->
-                </ul>
+            <div id="frenzy-result-message" class="result-banner hidden">
+                <h2 id="result-title" class="result-banner-title">遊戲結算</h2>
+                <div id="frenzy-winners-text" class="result-banner-body"></div>
             </div>
 
-            <div style="margin: 20px auto; width: 60%; background: #eef2f5; padding: 15px; border-radius: 8px;">
-                <h3>⚙️ 遊戲模式設定</h3>
-                <select id="game-mode-select" disabled style="padding: 10px; font-size: 1em; width: 80%;">
-                    <option value="frenzy" selected>限時狂熱賽 (預設)</option>
-                    <option value="battle">同題搶答大亂鬥 (Shared Grid Battle)</option>
-                </select>
-                <p id="host-message" style="color: #666; margin-top: 10px;">等待房主選擇模式並開始遊戲...</p>
-                <button id="btn-start-game" onclick="startGame()" style="display: none; background-color: #FF9800; font-size: 1.2em; padding: 10px 30px; margin-top: 15px;">🚀 開始遊戲</button>
-            </div>
-        </div>
-
-        <!-- 2. 遊戲主畫面區（一開始先隱藏起來，加入房間後才顯示） -->
-        <div id="game-section" style="display: none;">
-            
-            <!-- 左邊：計分板與單人數據 -->
-            <div id="scoreboard-container">
-                <!-- 計時器 (狂熱模式專用) -->
-                <div id="timer-container" style="display: none; text-align: center; margin-bottom: 20px;">
-                    <h2 id="timer-title" style="margin: 0; color: #666;">剩餘時間</h2>
-                    <div id="frenzy-timer" style="font-size: 3em; font-weight: bold; color: #d32f2f;">03:00</div>
+            <div class="waiting-grid">
+                <div class="surface-card waiting-card">
+                    <h2 class="waiting-card-title">玩家列表</h2>
+                    <ul id="waiting-players-list" class="players-list"></ul>
                 </div>
 
-                <!-- 多人模式：即時計分板 -->
-                <div id="scoreboard-area">
-                    <h3>👑 即時計分板</h3>
-                    <div id="score-list" style="display: flex; flex-direction: column; gap: 10px; margin-top: 15px;">
-                        <!-- 這裡之後會用 JavaScript 動態產生 .score-row -->
+                <div class="surface-card waiting-card">
+                    <h2 class="waiting-card-title">遊戲模式</h2>
+                    <div class="form-field">
+                        <select id="game-mode-select" disabled aria-label="遊戲模式">
+                            <option value="frenzy" selected>限時狂熱賽（預設）</option>
+                            <option value="battle">同題搶答大亂鬥（Shared Grid Battle）</option>
+                            <option value="speedrun" disabled>同題競速搶分賽（開發中）</option>
+                        </select>
                     </div>
-                </div>
-                
-                <!-- 單人模式：總分統計 -->
-                <div id="single-player-stats" style="display: none;">
-                    <h3>🎮 單人模式</h3>
-                    <p style="font-size: 1.2em; margin-top: 20px;">歷史總分：<strong id="my-total-score" style="color: green; font-size: 1.5em;">0</strong> 分</p>
+                    <p id="host-message" class="muted-note">等待房主選擇模式並開始遊戲...</p>
+                    <button id="btn-start-game" type="button" class="btn btn-primary btn-block hidden" onclick="startGame()">開始遊戲</button>
                 </div>
             </div>
+        </section>
 
-            <!-- 右邊：Wordle 猜字區 -->
-            <div id="wordle-area">
-                <!-- 輪次/回合狀態列 -->
-                <div id="battle-round-indicator" style="display: none; font-size: 1.25em; font-weight: bold; color: #9c27b0; margin-bottom: 15px; text-align: center; background: #f3e5f5; padding: 10px; border-radius: 8px; border: 1.5px solid #e1bee7; box-shadow: 0 4px 10px rgba(156, 39, 176, 0.05);">
-                    ⚔️ 大亂鬥 - 第 <span id="battle-current-round" style="font-size: 1.2em; color: #7b1fa2;">1</span> / 3 回合
+        <!-- 2. 遊戲主畫面區 -->
+        <section id="game-section" class="game-layout hidden">
+            <!-- 多人模式側邊欄（桌機左側；手機自動重排） -->
+            <aside id="scoreboard-container" class="game-sidebar">
+                <div id="timer-container" class="sidebar-card timer-card hidden">
+                    <div id="timer-title" class="sidebar-label">剩餘時間</div>
+                    <div id="frenzy-timer" class="timer-value">03:00</div>
                 </div>
-                
-                <div id="wordle-grid-wrapper">
-                    <div id="wordle-grid">
-                        <!-- 這裡之後會用 JavaScript 動態畫出 5x6 的 Wordle 格子 -->
+
+                <div id="scoreboard-area" class="sidebar-card scoreboard-card hidden">
+                    <h2 class="sidebar-heading">即時計分板</h2>
+                    <div id="score-list" class="score-list"></div>
+                </div>
+
+                <div id="battle-guess-log" class="sidebar-card guess-log-card hidden">
+                    <h2 class="sidebar-heading">猜測紀錄</h2>
+                    <div id="battle-guess-log-list" class="guess-log-list"></div>
+                </div>
+            </aside>
+
+            <!-- 核心遊戲區 -->
+            <div id="wordle-area" class="game-play-area">
+                <div id="single-player-stats" class="single-stats-bar hidden">
+                    <span>單人模式</span>
+                    <span class="stats-sep" aria-hidden="true">·</span>
+                    <span>歷史總分 <strong id="my-total-score">0</strong> 分</span>
+                </div>
+
+                <div id="battle-round-indicator" class="round-indicator hidden">
+                    大亂鬥 · 第 <span id="battle-current-round">1</span> / 3 回合
+                </div>
+
+                <div id="message-box" class="message-box" role="status" aria-live="polite"></div>
+
+                <div id="wordle-grid-wrapper" class="wordle-grid-wrapper">
+                    <div id="wordle-grid" class="wordle-grid"></div>
+                </div>
+
+                <!-- 大亂鬥個人草稿列 -->
+                <div id="private-draft-container" class="private-draft-container hidden">
+                    <div class="draft-header">
+                        <span class="draft-label">個人草稿區（對手不可見）</span>
+                        <span id="draft-remaining-badge" class="draft-badge">已猜測 0 次</span>
                     </div>
-                </div>
-
-                <!-- [NEW] 個人草稿作答區 UI -->
-                <div id="private-draft-container" style="display: none; flex-direction: column; align-items: center; margin-top: 20px; padding: 15px; background: rgba(255, 215, 0, 0.05); border: 1.5px dashed #FFD700; border-radius: 12px; box-shadow: 0 4px 12px rgba(255, 215, 0, 0.03);">
-                    <p style="margin: 0 0 10px 0; font-size: 1em; color: #b8860b; font-weight: bold; display: flex; align-items: center; gap: 8px; justify-content: center;">
-                        📝 個人草稿作答區 (對手看不見)
-                        <span id="draft-remaining-badge" class="draft-badge badge-sufficient">已猜測 0 次</span>：
-                    </p>
-                    <div id="private-draft-row" style="display: flex; gap: 8px; margin-bottom: 10px;">
+                    <div id="private-draft-row" class="private-draft-row">
                         <div class="cell private-cell" id="draft-cell-0"></div>
                         <div class="cell private-cell" id="draft-cell-1"></div>
                         <div class="cell private-cell" id="draft-cell-2"></div>
                         <div class="cell private-cell" id="draft-cell-3"></div>
                         <div class="cell private-cell" id="draft-cell-4"></div>
                     </div>
-                    <p id="private-draft-tip" style="margin: 0; font-size: 0.85em; color: #777;">打字並按下 <span style="background: #eee; padding: 2px 6px; border-radius: 4px; font-weight: bold;">Enter</span> 鍵，搶先送出到上方共享大螢幕！</p>
+                    <p id="private-draft-tip" class="draft-tip">輸入 5 個字母並按 <kbd class="keycap">Enter</kbd> 搶先送出</p>
                 </div>
 
-                <!-- [NEW] 互動式可拖曳與折疊虛擬鍵盤區 -->
-                <div id="virtual-keyboard" class="virtual-keyboard">
-                    <!-- 拖曳控制與折疊頂部面板 -->
-                    <div class="keyboard-header" id="keyboard-drag-handle">
-                        <div class="drag-handle-indicator">
-                            <span class="drag-icon">⠿</span>
-                            <span class="drag-text">拖曳移動鍵盤</span>
-                        </div>
-                        <button class="keyboard-collapse-btn" onclick="toggleKeyboardCollapse(event)" id="keyboard-toggle-btn">➖ 收起</button>
+                <!-- 原版固定置中虛擬鍵盤 -->
+                <div id="virtual-keyboard" class="virtual-keyboard" role="group" aria-label="虛擬鍵盤">
+                    <div class="keyboard-row">
+                        <button type="button" class="key" data-key="q">Q</button>
+                        <button type="button" class="key" data-key="w">W</button>
+                        <button type="button" class="key" data-key="e">E</button>
+                        <button type="button" class="key" data-key="r">R</button>
+                        <button type="button" class="key" data-key="t">T</button>
+                        <button type="button" class="key" data-key="y">Y</button>
+                        <button type="button" class="key" data-key="u">U</button>
+                        <button type="button" class="key" data-key="i">I</button>
+                        <button type="button" class="key" data-key="o">O</button>
+                        <button type="button" class="key" data-key="p">P</button>
                     </div>
-                    
-                    <div id="keyboard-keys-body" class="keyboard-keys-body">
-                        <div class="keyboard-row">
-                            <button class="key" data-key="q">Q</button>
-                            <button class="key" data-key="w">W</button>
-                            <button class="key" data-key="e">E</button>
-                            <button class="key" data-key="r">R</button>
-                            <button class="key" data-key="t">T</button>
-                            <button class="key" data-key="y">Y</button>
-                            <button class="key" data-key="u">U</button>
-                            <button class="key" data-key="i">I</button>
-                            <button class="key" data-key="o">O</button>
-                            <button class="key" data-key="p">P</button>
-                        </div>
-                        <div class="keyboard-row">
-                            <div class="key-spacer"></div>
-                            <button class="key" data-key="a">A</button>
-                            <button class="key" data-key="s">S</button>
-                            <button class="key" data-key="d">D</button>
-                            <button class="key" data-key="f">F</button>
-                            <button class="key" data-key="g">G</button>
-                            <button class="key" data-key="h">H</button>
-                            <button class="key" data-key="j">J</button>
-                            <button class="key" data-key="k">K</button>
-                            <button class="key" data-key="l">L</button>
-                            <div class="key-spacer"></div>
-                        </div>
-                        <div class="keyboard-row">
-                            <button class="key wide-key" data-key="enter">ENTER</button>
-                            <button class="key" data-key="z">Z</button>
-                            <button class="key" data-key="x">X</button>
-                            <button class="key" data-key="c">C</button>
-                            <button class="key" data-key="v">V</button>
-                            <button class="key" data-key="b">B</button>
-                            <button class="key" data-key="n">N</button>
-                            <button class="key" data-key="m">M</button>
-                            <button class="key wide-key" data-key="backspace">⌫</button>
-                        </div>
+                    <div class="keyboard-row">
+                        <div class="key-spacer"></div>
+                        <button type="button" class="key" data-key="a">A</button>
+                        <button type="button" class="key" data-key="s">S</button>
+                        <button type="button" class="key" data-key="d">D</button>
+                        <button type="button" class="key" data-key="f">F</button>
+                        <button type="button" class="key" data-key="g">G</button>
+                        <button type="button" class="key" data-key="h">H</button>
+                        <button type="button" class="key" data-key="j">J</button>
+                        <button type="button" class="key" data-key="k">K</button>
+                        <button type="button" class="key" data-key="l">L</button>
+                        <div class="key-spacer"></div>
                     </div>
-                    <!-- [NEW] 視窗風格縮放把手 -->
-                    <div id="keyboard-resize-handle" class="keyboard-resize-handle"></div>
+                    <div class="keyboard-row">
+                        <button type="button" class="key wide-key" data-key="enter">ENTER</button>
+                        <button type="button" class="key" data-key="z">Z</button>
+                        <button type="button" class="key" data-key="x">X</button>
+                        <button type="button" class="key" data-key="c">C</button>
+                        <button type="button" class="key" data-key="v">V</button>
+                        <button type="button" class="key" data-key="b">B</button>
+                        <button type="button" class="key" data-key="n">N</button>
+                        <button type="button" class="key" data-key="m">M</button>
+                        <button type="button" class="key wide-key" data-key="backspace" aria-label="退格">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M21 4H8l-7 8 7 8h13a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z"></path>
+                                <line x1="18" y1="9" x2="12" y2="15"></line>
+                                <line x1="12" y1="9" x2="18" y2="15"></line>
+                            </svg>
+                        </button>
+                    </div>
                 </div>
 
-                <!-- 移除了原本的 input-area，改為監聽實體鍵盤 -->
-                <!-- 顯示系統提示訊息的地方 -->
-                <p id="message-box"></p>
-
-                <!-- 大亂鬥猜測紀錄/誰猜的軌跡 -->
-                <div id="battle-guess-log" style="display: none; margin-top: 15px; text-align: left; padding: 10px 15px; background: #fafafa; border: 1.5px solid #eaeaea; border-radius: 8px; max-height: 120px; overflow-y: auto; font-size: 0.9em; box-shadow: inset 0 1px 3px rgba(0,0,0,0.02);">
-                    <strong style="color: #666; font-size: 0.95em;">📋 猜測紀錄與出處：</strong>
-                    <div id="battle-guess-log-list" style="margin-top: 5px; color: #555; line-height: 1.5;"></div>
+                <!-- 管理員目標單字提示（僅在後端允許時顯示） -->
+                <div id="admin-cheat-card" class="admin-card hidden">
+                    <span class="admin-label">Admin 目標單字</span>
+                    <strong id="admin-target-display" class="admin-target">-----</strong>
                 </div>
-
-                {% if enable_admin_cheat %}
-                <!-- 管理員專屬測試卡片（僅在 ENABLE_ADMIN_CHEAT=true 時渲染） -->
-                <div id="admin-cheat-card" style="display: none; margin-top: 20px; padding: 12px 18px; background: rgba(255, 215, 0, 0.08); border: 1.5px dashed #FFD700; border-radius: 12px; font-weight: bold; color: #b8860b; text-align: center; box-shadow: 0 4px 12px rgba(255, 215, 0, 0.05);">
-                    🔑 <span style="font-size: 0.9em; text-transform: uppercase; letter-spacing: 1px; color: #b8860b;">Admin Mode</span>: 當前目標單字是 <span id="admin-target-display" style="color: #d32f2f; font-size: 1.25em; text-decoration: underline; letter-spacing: 2px;">-----</span>
-                </div>
-                {% endif %}
             </div>
-            
+        </section>
+    </main>
+
+    <!-- 排行榜 Modal -->
+    <div id="leaderboard-section" class="modal-overlay" onclick="handleModalBackdropClick(event, 'leaderboard-section')">
+        <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="leaderboard-modal-title">
+            <div class="modal-header">
+                <h2 id="leaderboard-modal-title" class="modal-title">排行榜</h2>
+                <button type="button" class="icon-btn" onclick="closeLeaderboard()" aria-label="關閉排行榜" title="關閉">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                </button>
+            </div>
+            <div class="modal-tabs" role="tablist">
+                <button id="btn-lb-total" type="button" class="tab-btn active" onclick="fetchLeaderboard('total_score')">總得分</button>
+                <button id="btn-lb-frenzy" type="button" class="tab-btn" onclick="fetchLeaderboard('frenzy_wins')">狂熱賽勝場</button>
+                <button id="btn-lb-battle" type="button" class="tab-btn" onclick="fetchLeaderboard('battle_wins')">大亂鬥勝場</button>
+            </div>
+            <div id="leaderboard-list" class="leaderboard-list"></div>
         </div>
     </div>
 
-    <!-- 載入 SocketIO 的對講機接收器，讓網頁可以跟後端通訊 -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.7.5/socket.io.min.js"></script>
-    <!-- 遊戲前端邏輯 -->
+    <!-- 帳號資訊 Modal -->
+    <div id="account-info-section" class="modal-overlay" onclick="handleModalBackdropClick(event, 'account-info-section')">
+        <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="account-modal-title">
+            <div class="modal-header">
+                <h2 id="account-modal-title" class="modal-title">帳號資訊</h2>
+                <button type="button" class="icon-btn" onclick="closeAccountInfo()" aria-label="關閉帳號資訊" title="關閉">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                </button>
+            </div>
+
+            <div class="stats-summary-grid">
+                <div class="stat-box">
+                    <div id="acc-total-score" class="stat-value">0</div>
+                    <div class="stat-label">總得分</div>
+                </div>
+                <div class="stat-box">
+                    <div id="acc-frenzy-wins" class="stat-value">0</div>
+                    <div class="stat-label">狂熱賽勝場</div>
+                </div>
+                <div class="stat-box">
+                    <div id="acc-battle-wins" class="stat-value">0</div>
+                    <div class="stat-label">大亂鬥勝場</div>
+                </div>
+            </div>
+
+            <div class="modal-tabs" role="tablist">
+                <button id="btn-hist-frenzy" type="button" class="tab-btn active" onclick="switchHistoryTab('frenzy')">狂熱賽紀錄</button>
+                <button id="btn-hist-battle" type="button" class="tab-btn" onclick="switchHistoryTab('battle')">大亂鬥紀錄</button>
+            </div>
+
+            <div id="frenzy-history-container">
+                <h3 class="history-heading">最近 10 場狂熱賽戰績</h3>
+                <div id="acc-recent-games" class="history-list"></div>
+            </div>
+
+            <div id="battle-history-container" class="hidden">
+                <h3 class="history-heading">最近 10 場大亂鬥戰績</h3>
+                <div id="acc-recent-battle-games" class="history-list"></div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.0.1/socket.io.js"></script>
     <script src="/static/game.js"></script>
 </body>
 </html>
